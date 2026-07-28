@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaiser Command: Long Century</title>
+  <style>
+    :root {
+      --bg: #101217;
+      --panel: #1a202a;
+      --panel2: #242c38;
+      --ink: #f3efe2;
+      --muted: #b8ad9b;
+      --accent: #d8b65f;
+      --danger: #db7166;
+      --good: #7cc17c;
+      --warn: #e0b15d;
+      --blue: #7fa8d8;
+      --purple: #b18bd8;
+      --line: #35404f;
+      --shadow: rgba(0,0,0,.38);
+      --button: #2b3542;
+      --buttonHover: #3b485a;
+      --paper: rgba(255,255,255,.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(216,182,95,.12), transparent 32%),
+        radial-gradient(circle at 85% 10%, rgba(127,168,216,.11), transparent 28%),
+        linear-gradient(180deg, rgba(0,0,0,.18), transparent 360px),
+        var(--bg);
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      line-height: 1.45;
+    }
+    header {
+      padding: 22px 18px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 4.5vw, 3rem);
+      letter-spacing: .04em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    header p {
+      max-width: 1050px;
+      margin: 8px auto 0;
+      color: var(--muted);
+      font-size: .98rem;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr) 350px;
+      gap: 16px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent 160px), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 14px 30px var(--shadow);
+      overflow: hidden;
+    }
+    .panel h2, .panel h3 {
+      margin: 0;
+      padding: 13px 16px;
+      color: var(--accent);
+      background: rgba(0,0,0,.23);
+      border-bottom: 1px solid var(--line);
+      font-size: 1.02rem;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .panelBody { padding: 15px; }
+    .bigNarrative { min-height: 360px; padding: 18px; font-size: 1.05rem; }
+    .dateLine { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--muted); font-size: .94rem; }
+    .badge { display: inline-block; border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.04); color: var(--ink); font-size: .84rem; }
+    .phaseCrisis { color: var(--warn); }
+    .phaseWar { color: var(--danger); }
+    .phasePeace { color: var(--good); }
+    .phaseInterwar { color: var(--purple); }
+    .phaseEnd { color: var(--accent); }
+    .stat { margin-bottom: 11px; }
+    .statTop { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: .91rem; }
+    .bar { height: 10px; border-radius: 999px; background: #0e1117; border: 1px solid #333c49; overflow: hidden; }
+    .fill { height: 100%; width: 50%; background: linear-gradient(90deg, #866a2e, var(--accent)); border-radius: 999px; transition: width .35s ease; }
+    .fill.good { background: linear-gradient(90deg, #426e46, var(--good)); }
+    .fill.warn { background: linear-gradient(90deg, #8a6027, var(--warn)); }
+    .fill.bad { background: linear-gradient(90deg, #853b36, var(--danger)); }
+    .fill.blue { background: linear-gradient(90deg, #3f5f86, var(--blue)); }
+    .fill.purple { background: linear-gradient(90deg, #5c4978, var(--purple)); }
+    .metricGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .metric { border: 1px solid var(--line); background: rgba(0,0,0,.16); border-radius: 12px; padding: 9px; }
+    .metric b { display: block; color: var(--accent); font-size: .84rem; }
+    .metric span { color: var(--ink); font-size: .98rem; }
+    
+    .compTable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.82rem; border: 1px solid var(--line); background: rgba(0,0,0,.12); border-radius: 8px; overflow: hidden; }
+    .compTable th, .compTable td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+    .compTable th { background: rgba(0,0,0,.35); color: var(--accent); font-weight: bold; font-size: 0.76rem; letter-spacing: 0.02em; }
+    .compTable tr:last-child td { border-bottom: none; }
+    .compTable tr:hover { background: rgba(255,255,255,.02); }
+    .compTable td.playerRow { color: var(--accent); font-weight: bold; background: rgba(216,182,95,.04); }
+
+    .actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    button {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 80px), var(--button);
+      color: var(--ink);
+      padding: 12px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: Georgia, 'Times New Roman', serif;
+      text-align: left;
+      transition: background .18s ease, transform .18s ease, border .18s ease;
+      min-height: 78px;
+    }
+    button:hover:not(:disabled) { background: var(--buttonHover); transform: translateY(-1px); border-color: rgba(216,182,95,.6); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button strong { display: block; color: var(--accent); margin-bottom: 4px; font-size: .97rem; }
+    button span { display: block; color: var(--muted); font-size: .84rem; }
+    .utilityRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .utilityRow button { min-height: 44px; text-align: center; padding: 9px; font-size: .88rem; }
+    .log { max-height: 640px; overflow: auto; padding-right: 4px; }
+    .logEntry { border-left: 3px solid var(--line); padding: 8px 0 8px 10px; margin-bottom: 9px; color: var(--muted); font-size: .9rem; }
+    .logEntry strong { color: var(--ink); }
+    .miniMap { display: grid; gap: 10px; margin-top: 8px; }
+    .frontBox { border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.16); padding: 12px; }
+    .frontBox h4 { margin: 0 0 8px; color: var(--accent); font-size: .93rem; display:flex; justify-content:space-between; gap:8px; }
+    .frontTrack { height: 16px; background: #0d1015; border: 1px solid #333a46; border-radius: 999px; overflow: hidden; position: relative; }
+    .frontMid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.35); }
+    .frontFill { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(216,182,95,.45), var(--accent)); transition: all .35s ease; }
+    .frontNote { color: var(--muted); font-size: .82rem; margin-top: 6px; }
+    .eventCard { border: 1px solid rgba(216,182,95,.28); background: rgba(216,182,95,.075); padding: 13px; border-radius: 12px; margin: 12px 0; }
+    .eventCard strong { color: var(--accent); }
+    .eventCard.battle { border-color: rgba(219,113,102,.45); background: rgba(219,113,102,.09); }
+    .eventCard.peace { border-color: rgba(124,193,124,.42); background: rgba(124,193,124,.08); }
+    .eventCard ul { margin: 8px 0 0 20px; padding: 0; color: var(--muted); }
+    .ending { border: 1px solid rgba(124,193,124,.45); background: rgba(124,193,124,.09); padding: 16px; border-radius: 14px; margin-top: 12px; }
+    .ending.badEnd { border-color: rgba(219,113,102,.55); background: rgba(219,113,102,.09); }
+    .ending h2 { padding: 0; background: none; border: none; margin-bottom: 8px; }
+    .small { color: var(--muted); font-size: .86rem; }
+    .pillList { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill { border: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 999px; padding: 4px 8px; color: var(--muted); font-size: .8rem; }
+    .modalBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { max-width: 760px; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+    .modal textarea { width: 100%; min-height: 190px; background: #0f1218; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical; font-family: Consolas, monospace; }
+    .compTable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.82rem; border: 1px solid var(--line); background: rgba(0,0,0,.12); border-radius: 8px; overflow: hidden; }
+    .compTable th, .compTable td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+    .compTable th { background: rgba(0,0,0,.35); color: var(--accent); font-weight: bold; font-size: 0.76rem; letter-spacing: 0.02em; }
+    .compTable tr:last-child td { border-bottom: none; }
+    .compTable tr:hover { background: rgba(255,255,255,.02); }
+    .compTable td.playerRow { color: var(--accent); font-weight: bold; background: rgba(216,182,95,.04); }
+@media (max-width: 1160px) {
+      main { grid-template-columns: 1fr; }
+      header { position: static; }
+      .actions { grid-template-columns: 1fr; }
+      .utilityRow { grid-template-columns: repeat(2, 1fr); }
+      .bigNarrative { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kaiser Command</h1>
+    <p><b>July Crisis to 1945, v0.6.0.</b> A text-based, turn-based strategy adventure featuring dynamic macroeconomic impact dampening, targeted civilian technical research, and real-time global intelligence matrices.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Imperial Ledger</h2>
+      <div class="panelBody">
+        <div id="stats"></div>
+        <div id="metrics" class="metricGrid"></div>
+<h3 style="margin: 16px 0 4px 0; padding: 4px 0; background: none; border-bottom: 1px solid var(--line); font-size: 0.88rem;">Global Economic Landscape</h3>
+        <div id="globalComparisonContainer"></div>
+        
+        <h3 style="margin: 16px 0 4px 0; padding: 4px 0; background: none; border-bottom: 1px solid var(--line); font-size: 0.88rem;">Global Economic Landscape</h3>
+        <div id="globalComparisonContainer"></div>
+
+        <div class="miniMap" style="margin-top:16px;">
+          <div class="frontBox">
+            <h4><span>Western Front</span><span id="westVal"></span></h4>
+            <div class="frontTrack"><div class="frontMid"></div><div id="westFill" class="frontFill"></div></div>
+            <div id="westNote" class="frontNote"></div>
+          </div>
+          <div class="frontBox">
+            <h4><span>Eastern Front</span><span id="eastVal"></span></h4>
+            <div class="frontTrack"><div class="frontMid"></div><div id="eastFill" class="frontFill"></div></div>
+            <div id="eastNote" class="frontNote"></div>
+          </div>
+          <div class="frontBox">
+            <h4><span>Southern / Alpine Front</span><span id="southVal"></span></h4>
+            <div class="frontTrack"><div class="frontMid"></div><div id="southFill" class="frontFill"></div></div>
+            <div id="southNote" class="frontNote"></div>
+          </div>
+        </div>
+        <p class="small" style="margin-top:14px;">Positive front scores favor Germany and the Central Powers. Negative scores favor the Entente. This is a game model, not a scholarly simulation.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Cabinet Room</h2>
+      <div class="panelBody bigNarrative">
+        <div class="dateLine">
+          <span id="dateText"></span>
+          <span id="phaseBadge" class="badge"></span>
+        </div>
+        <div id="narrative"></div>
+        <div id="event"></div>
+      </div>
+      <div class="panelBody" style="border-top: 1px solid var(--line);">
+        <div id="actions" class="actions"></div>
+        <div class="utilityRow">
+          <button onclick="newGame()">New Game</button>
+          <button onclick="saveGame()">Save</button>
+          <button onclick="loadGame()">Load</button>
+          <button onclick="openImportExport()">Import / Export</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Dispatches</h2>
+      <div class="panelBody log" id="log"></div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modalBackdrop">
+    <div class="modal">
+      <h2>Import / Export Save</h2>
+      <div class="panelBody">
+        <p class="small">Copy this text to keep a manual save, or paste a previous save and click Import.</p>
+        <textarea id="saveText"></textarea>
+        <div class="utilityRow">
+          <button onclick="copyExport()">Copy Export</button>
+          <button onclick="importSave()">Import</button>
+          <button onclick="closeImportExport()">Close</button>
+          <button onclick="downloadSave()">Download Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+(function(){
+  const VERSION = '0.6.0-stable-macro';
+  const clamp = (n, min=0, max=100) => Math.max(min, Math.min(max, Math.round(n)));
+  const clampFront = n => Math.max(-100, Math.min(100, Math.round(n)));
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const chance = percent => Math.random() * 100 < percent;
+
+  const initialState = () => ({
+    version: VERSION,
+    phase: 'crisis',
+    turn: 0,
+    warMonths: 0,
+    month: 6,
+    year: 1914,
+    score: 0,
+    economy: 62,
+    industry: 56,
+    stability: 66,
+    food: 68,
+    army: 69,
+    manpower: 82,
+    navy: 54,
+    tech: 34,
+    doctrine: 38,
+    diplomacy: 43,
+    prestige: 56,
+    tension: 74,
+    casualties: 0,
+    warExhaustion: 0,
+    blockade: 0,
+    trench: 0,
+    west: 0,
+    east: 0,
+    south: 0,
+    britain: false,
+    france: false,
+    russia: false,
+    italy: false,
+    usa: false,
+    ottomans: false,
+    bulgaria: false,
+    russiaCollapsed: false,
+    franceWavering: false,
+    austriaConfidence: 50,
+    austriaStability: 58,
+    allyCohesion: 58,
+    serbiaCompromise: 0,
+    russiaAlarm: 48,
+    franceResolve: 45,
+    britainAlarm: 30,
+    usAlarm: 0,
+    italyPressure: 12,
+    belgiumInvaded: false,
+    schlieffenUsed: false,
+    unrestrictedUboats: false,
+    peaceFeelers: 0,
+    reforms: 18,
+    maxTurns: 72,
+    headline: 'Sarajevo: the Archduke is dead.',
+    text: 'The assassination of Archduke Franz Ferdinand has cracked open Europe. Vienna wants punishment. St. Petersburg watches Serbia. Paris watches Berlin. London mutters about balance. Your generals want clarity. Your diplomats want time. Your throne wants prestige. History wants a spark.',
+    lastEvent: '',
+    pendingEvent: null,
+    usedEvents: {},
+    logs: [],
+    flags: {},
+    treaty: null,
+    postwarReport: '',
+    worldOrder: 50,
+    revanchism: 20,
+    radicals: 18,
+    legitimacy: 52,
+    airPower: 18,
+    armor: 8,
+    intelligence: 20,
+    atomicResearch: 0,
+    depressionHit: false,
+    loserRadicalism: 12,
+    loserMilitarism: 10,
+    loserSaberRattling: false,
+    secondWar: false,
+    secondWarMonths: 0,
+    interwarMonths: 0,
+    secondWarCooldown: 0,
+    warAims: 35,
+    allies: 35,
+    ended: false,
+    gdpPerCapita: 3450,
+    gdpGrowth: 1.80,
+    population: 67.8,
+    inflation: 1.5,
+    outlook: 60,
+    ww1Casualties: 0,
+    globalPowers: {
+      uk: { name: 'United Kingdom', gdp: 4050, growth: 1.40, pop: 46.1, inflation: 1.1 },
+      france: { name: 'France', gdp: 2920, growth: 1.15, pop: 39.7, inflation: 1.3 },
+      russia: { name: 'Russia', gdp: 1320, growth: 1.95, pop: 166.4, inflation: 2.6 },
+      austria: { name: 'Austria-Hungary', gdp: 1810, growth: 1.50, pop: 51.2, inflation: 1.9 },
+      italy: { name: 'Italy', gdp: 2050, growth: 1.35, pop: 35.4, inflation: 1.5 },
+      ottoman: { name: 'Ottoman Empire', gdp: 1100, growth: 0.75, pop: 21.1, inflation: 2.4 }
+    }
+  });
+
+  let state = initialState();
+
+  const baseStats = [
+    ['stability','Domestic Stability','good'], ['food','Food Supply','good'], 
+    ['army','Army Readiness','blue'], ['manpower','Manpower','blue'], 
+    ['navy','Naval Power','blue'], ['tech','Technology','purple'], 
+    ['diplomacy','Diplomatic Standing','good'], ['prestige','Imperial Prestige','warn'], 
+    ['tension','War Tension','bad']
+  ];
+
+  const economicImpactMap = {
+    'blank_cheque_limited': { growth: -0.15, pop: 0.0, inf: 0.2, out: -4 },
+    'full_blank_cheque': { growth: -0.45, pop: 0.0, inf: 0.4, out: -10 },
+    'conference': { growth: 0.35, pop: 0.0, inf: -0.1, out: 12 },
+    'pressure_vienna': { growth: 0.40, pop: 0.0, inf: -0.2, out: 14 },
+    'serbia_face_save': { growth: 0.50, pop: 0.0, inf: -0.2, out: 16 },
+    'partial_readiness': { growth: -0.60, pop: -0.04, inf: 0.5, out: -12 },
+    'full_mobilize': { growth: -1.80, pop: -0.12, inf: 1.5, out: -28 },
+    'personal_telegram': { growth: 0.10, pop: 0.0, inf: 0.0, out: 5 },
+    'industrial_plan': { growth: 1.20, pop: 0.12, inf: 0.5, out: 20 },
+    'social_reform': { growth: 0.40, pop: 0.06, inf: 0.2, out: 10 },
+    'civilian_research': { growth: 1.60, pop: 0.04, inf: 0.3, out: 18 },
+    'army_modernize': { growth: -0.35, pop: -0.02, inf: 0.4, out: -5 },
+    'naval_restraint': { growth: 0.60, pop: 0.0, inf: -0.4, out: 12 },
+    'naval_program': { growth: -0.55, pop: 0.0, inf: 0.5, out: -8 },
+    'balkan_mediation': { growth: 0.30, pop: 0.0, inf: -0.1, out: 8 },
+    'end_peace_run': { growth: 1.10, pop: 0.25, inf: -0.3, out: 25 },
+    'schlieffen': { growth: -4.50, pop: -0.25, inf: 3.0, out: -25 },
+    'western_offensive': { growth: -2.80, pop: -0.18, inf: 2.0, out: -15 },
+    'eastern_offensive': { growth: -2.10, pop: -0.14, inf: 1.5, out: -10 },
+    'defensive_posture': { growth: -0.90, pop: -0.06, inf: 1.0, out: -3 },
+    'war_industry': { growth: -1.40, pop: 0.0, inf: 3.5, out: -18 },
+    'peace_feelers': { growth: 0.20, pop: 0.0, inf: -0.3, out: 10 },
+    'formal_peace': { growth: 0.85, pop: 0.0, inf: -0.6, out: 22 },
+    'uboats': { growth: -0.65, pop: 0.0, inf: 1.8, out: -12 },
+    'naval_sortie': { growth: -0.95, pop: -0.03, inf: 1.2, out: -10 },
+    'support_austria': { growth: -0.50, pop: -0.01, inf: 0.9, out: -6 },
+    'front_leave_rotation': { growth: 0.45, pop: 0.02, inf: -0.2, out: 8 },
+    'home_front_relief': { growth: -0.40, pop: 0.04, inf: -1.5, out: 7 },
+    'national_unity_cabinet': { growth: 0.15, pop: 0.0, inf: -0.1, out: 8 },
+    'treaty_no_annex': { growth: 1.40, pop: 0.0, inf: -1.8, out: 25 },
+    'treaty_belgium_restore': { growth: 0.75, pop: 0.0, inf: -1.0, out: 15 },
+    'treaty_belgian_coast': { growth: -0.40, pop: 0.0, inf: 0.8, out: -18 },
+    'treaty_rhine_security': { growth: 0.20, pop: 0.0, inf: -0.1, out: 6 },
+    'treaty_mitteleuropa': { growth: 2.20, pop: 1.6, inf: 0.6, out: 24 },
+    'treaty_eastern_buffers': { growth: 1.10, pop: 4.8, inf: 0.3, out: 18 },
+    'treaty_reparations': { growth: 1.50, pop: 0.0, inf: -1.2, out: 12 },
+    'treaty_naval_concession': { growth: 0.70, pop: 0.0, inf: -1.5, out: 14 },
+    'treaty_reforms': { growth: -0.30, pop: 0.12, inf: 0.5, out: 10 },
+    'treaty_austria_balkans': { growth: 0.35, pop: 0.0, inf: -0.1, out: 8 },
+    'treaty_plebiscites': { growth: 0.30, pop: 0.0, inf: -0.4, out: 10 },
+    'finalize_treaty': { growth: 1.10, pop: 0.0, inf: -2.5, out: 18 },
+    'reconstruction': { growth: 0.75, pop: 0.12, inf: 0.7, out: 15 },
+    'european_security': { growth: 0.90, pop: 0.0, inf: -0.6, out: 20 },
+    'controlled_rearmament': { growth: -0.50, pop: -0.04, inf: 0.6, out: -5 },
+    'mechanized_doctrine': { growth: -0.40, pop: -0.02, inf: 0.5, out: -3 },
+    'air_power': { growth: -0.40, pop: -0.02, inf: 0.5, out: -3 },
+    'economic_stabilization': { growth: 1.50, pop: 0.0, inf: -1.5, out: 24 },
+    'constitutional_monarchy': { growth: 0.35, pop: 0.0, inf: -0.2, out: 12 },
+    'intelligence_service': { growth: -0.10, pop: 0.0, inf: 0.1, out: 2 },
+    'mitteleuropa_integration': { growth: 1.60, pop: 0.6, inf: 0.4, out: 18 },
+    'soft_revision': { growth: 0.55, pop: 0.0, inf: -0.5, out: 15 },
+    'force_revision': { growth: -0.75, pop: 0.0, inf: 1.0, out: -16 },
+    'risk_second_war': { growth: -3.80, pop: -0.2, inf: 2.5, out: -35 },
+    'modern_offensive': { growth: -3.90, pop: -0.22, inf: 3.0, out: -18 },
+    'strategic_defense': { growth: -1.10, pop: -0.08, inf: 1.4, out: -6 },
+    'air_defense': { growth: -0.45, pop: 0.04, inf: 0.5, out: 5 },
+    'civil_defense_relief': { growth: -0.35, pop: 0.06, inf: -0.8, out: 8 },
+    'total_war_economy': { growth: -2.20, pop: -0.04, inf: 5.0, out: -22 },
+    'eastern_decision': { growth: -2.50, pop: -0.18, inf: 2.5, out: -12 },
+    'coalition_diplomacy': { growth: 0.45, pop: 0.0, inf: -0.2, out: 10 },
+    'seek_second_peace': { growth: 0.90, pop: 0.0, inf: -1.8, out: 25 },
+    'drive_paris': { growth: -3.20, pop: -0.15, inf: 2.2, out: -14 },
+    'consolidate': { growth: -0.30, pop: -0.02, inf: 0.4, out: 5 },
+    'peace_from_strength': { growth: 0.50, pop: 0.0, inf: -0.4, out: 15 },
+    'encircle': { growth: -0.65, pop: -0.06, inf: 0.8, out: 8 },
+    'cautious_defense': { growth: -0.20, pop: -0.02, inf: 0.3, out: 4 },
+    'shift_west': { growth: -0.45, pop: -0.03, inf: 0.5, out: -2 },
+    'gas': { growth: -0.80, pop: -0.05, inf: 1.3, out: -6 },
+    'artillery': { growth: -0.50, pop: -0.04, inf: 0.6, out: -1 },
+    'refuse': { growth: 0.10, pop: 0.0, inf: -0.1, out: 4 },
+    'bleed_france': { growth: -3.50, pop: -0.20, inf: 2.5, out: -15 },
+    'limited_verdun': { growth: -1.20, pop: -0.08, inf: 1.1, out: -4 },
+    'cancel_verdun': { growth: 0.25, pop: 0.0, inf: -0.2, out: 5 },
+    'elastic': { growth: -0.70, pop: -0.07, inf: 0.8, out: -2 },
+    'hold_every_yard': { growth: -2.50, pop: -0.18, inf: 1.7, out: -14 },
+    'counterattack': { growth: -2.10, pop: -0.15, inf: 1.4, out: -9 },
+    'send_reserves': { growth: -0.85, pop: -0.06, inf: 1.0, out: -4 },
+    'let_austria_absorb': { growth: -0.40, pop: -0.02, inf: 0.6, out: -10 },
+    'counter_in_east': { growth: -1.05, pop: -0.10, inf: 1.2, out: -7 },
+    'full_breakthrough': { growth: -1.25, pop: -0.12, inf: 1.3, out: -5 },
+    'austrian_led': { growth: -0.50, pop: -0.04, inf: 0.6, out: -2 },
+    'cancel_east': { growth: 0.10, pop: 0.0, inf: -0.1, out: 2 },
+    'decisive_battle': { growth: -1.05, pop: -0.03, inf: 1.1, out: -5 },
+    'fleet_in_being': { growth: -0.15, pop: 0.0, inf: 0.2, out: -1 },
+    'commerce_focus': { growth: -0.35, pop: 0.0, inf: 0.5, out: 2 },
+    'reinforce_ottomans': { growth: -0.45, pop: -0.02, inf: 0.5, out: -2 },
+    'minimal_help': { growth: -0.10, pop: -0.01, inf: 0.1, out: -2 },
+    'exploit_propaganda': { growth: 0.0, pop: 0.0, inf: 0.0, out: 3 },
+    'stormtroops': { growth: -0.80, pop: -0.05, inf: 0.8, out: 4 },
+    'austrian_attack': { growth: -0.25, pop: -0.02, inf: 0.3, out: 2 },
+    'ignore_italy': { growth: -0.10, pop: -0.01, inf: 0.1, out: -1 },
+    'harsh_treaty': { growth: 1.75, pop: 2.1, inf: 0.5, out: 9 },
+    'moderate_treaty': { growth: 1.05, pop: 0.4, inf: -0.5, out: 17 },
+    'immediate_redeploy': { growth: -0.60, pop: -0.05, inf: 0.8, out: -2 },
+    'kill_scheme': { growth: 0.10, pop: 0.0, inf: -0.1, out: 4 },
+    'coded_message': { growth: -0.25, pop: 0.0, inf: 0.4, out: -12 },
+    'quiet_latin_policy': { growth: -0.10, pop: 0.0, inf: 0.1, out: -2 },
+    'elastic_defense_late': { growth: -0.85, pop: -0.07, inf: 0.9, out: -2 },
+    'stand_fast_late': { growth: -2.10, pop: -0.22, inf: 2.4, out: -20 },
+    'armistice_now': { growth: 0.65, pop: 0.0, inf: -1.1, out: 18 },
+    'rationing': { growth: -0.35, pop: 0.0, inf: -0.9, out: 2 },
+    'labor_bargain': { growth: -0.25, pop: 0.02, inf: 0.4, out: 9 },
+    'crackdown': { growth: -0.70, pop: -0.03, inf: 1.4, out: -11 },
+    'kaisers_battle': { growth: -2.50, pop: -0.28, inf: 2.8, out: -22 },
+    'limited_spring': { growth: -1.35, pop: -0.12, inf: 1.5, out: -7 },
+    'no_spring': { growth: 0.30, pop: 0.0, inf: -0.4, out: 11 },
+    'austerity': { growth: -1.75, pop: -0.02, inf: -2.8, out: -17 },
+    'public_works': { growth: 1.05, pop: 0.04, inf: 0.9, out: 17 },
+    'blame_foreigners': { growth: -0.40, pop: 0.0, inf: 1.4, out: -14 },
+    'relief_and_guarantees': { growth: -0.90, pop: 0.0, inf: 0.6, out: 11 },
+    'collective_security_front': { growth: -0.30, pop: -0.01, inf: 0.4, out: 9 },
+    'appease_revisionists': { growth: 0.20, pop: 0.0, inf: -0.1, out: -2 },
+    'punitive_show_of_force': { growth: -0.85, pop: -0.02, inf: 0.9, out: -11 },
+    'firm_deterrence': { growth: -0.55, pop: -0.01, inf: 0.5, out: 9 },
+    'conference_revision': { growth: 0.45, pop: 0.0, inf: -0.3, out: 13 },
+    'back_down': { growth: -0.30, pop: 0.0, inf: 0.2, out: -17 },
+    'preemptive_war': { growth: -1.90, pop: -0.14, inf: 2.4, out: -26 },
+    'legal_repression': { growth: 0.10, pop: 0.0, inf: -0.1, out: 7 },
+    'coopt_right': { growth: -0.20, pop: 0.0, inf: 0.6, out: -5 },
+    'grand_coalition': { growth: 0.45, pop: 0.0, inf: -0.2, out: 13 },
+    'orderly_transition': { growth: 0.55, pop: 0.04, inf: -0.1, out: 15 },
+    'military_regency': { growth: -0.45, pop: -0.01, inf: 0.5, out: -4 },
+    'cling_to_personal_rule': { growth: -0.30, pop: 0.0, inf: 0.4, out: -11 },
+    'fund_atomic': { growth: -1.25, pop: 0.0, inf: 0.9, out: 5 },
+    'civilian_science': { growth: -0.45, pop: 0.02, inf: 0.1, out: 9 },
+    'dismiss_it': { growth: -0.30, pop: -0.01, inf: 0.3, out: -2 },
+    'deep_exploit': { growth: -1.50, pop: -0.14, inf: 1.8, out: -5 },
+    'secure_corridor': { growth: -0.75, pop: -0.05, inf: 0.8, out: 4 },
+    'propaganda_first': { growth: -0.40, pop: -0.02, inf: 0.6, out: -2 },
+    'retaliate': { growth: -0.85, pop: -0.09, inf: 1.2, out: -9 },
+    'defend_and_disperse': { growth: -1.25, pop: 0.02, inf: 0.5, out: 9 },
+    'seek_limits': { growth: 0.20, pop: 0.0, inf: -0.1, out: 11 }
+  };
+
+  // --- END OF PART 1 ---
+function getOutlookText(val) {
+    if (val >= 75) return 'Booming';
+    if (val >= 55) return 'Stable Growth';
+    if (val >= 35) return 'Stagnant';
+    return 'Depression Risk';
+  }
+
+  function getEconomicEstimateStr(id) {
+    const eco = economicImpactMap[id];
+    if (!eco) return '';
+    const growthSign = eco.growth >= 0 ? '+' : '';
+    const popSign = eco.pop >= 0 ? '+' : '';
+    const infSign = eco.inf >= 0 ? '+' : '';
+    const outSign = eco.out >= 0 ? '+' : '';
+    return `<br><span style="color:var(--warn);font-size:0.78rem;display:block;margin-top:4px;font-family:Consolas,monospace;">Forecast: Growth ${growthSign}${eco.growth.toFixed(2)}%, Pop ${popSign}${eco.pop}M, Inf ${infSign}${eco.inf.toFixed(1)}%, Outlook ${outSign}${eco.out}</span>`;
+  }
+
+  function currentDate(){ return `${monthNames[state.month]} ${state.year}`; }
+
+  function advanceTime(){
+    state.turn += 1;
+    state.month += 1;
+    if (state.month > 11) { state.month = 0; state.year += 1; }
+    if (state.phase === 'war') state.warMonths += 1;
+    if (state.phase === 'interwar') {
+      state.interwarMonths = (state.interwarMonths || 0) + 1;
+      if ((state.secondWarCooldown || 0) > 0) state.secondWarCooldown -= 1;
+    }
+    if (state.phase === 'secondwar') state.secondWarMonths += 1;
+  }
+
+  function change(delta){
+    const normal = ['economy','industry','stability','food','army','manpower','navy','tech','doctrine','diplomacy','prestige','tension','warExhaustion','blockade','trench','austriaConfidence','austriaStability','allyCohesion','serbiaCompromise','russiaAlarm','franceResolve','britainAlarm','usAlarm','italyPressure','peaceFeelers','reforms','worldOrder','revanchism','radicals','legitimacy','airPower','armor','intelligence','atomicResearch','warAims','allies','loserRadicalism','loserMilitarism'];
+    for (const k of normal) if (delta[k] !== undefined) state[k] = clamp((state[k] ?? 0) + delta[k]);
+    for (const k of ['west','east','south']) if (delta[k] !== undefined) state[k] = clampFront((state[k] ?? 0) + delta[k]);
+    if (delta.casualties !== undefined) state.casualties = Math.max(0, Math.round(state.casualties + delta.casualties));
+    if (delta.score !== undefined) state.score += delta.score;
+    
+    if (delta.population !== undefined) state.population = Math.max(0, parseFloat((state.population + delta.population).toFixed(2)));
+    if (delta.inflation !== undefined) state.inflation = Math.max(-10, state.inflation + delta.inflation);
+    if (delta.outlook !== undefined) state.outlook = clamp((state.outlook ?? 0) + delta.outlook);
+    if (delta.gdpGrowth !== undefined) state.gdpGrowth = parseFloat((state.gdpGrowth + delta.gdpGrowth).toFixed(2));
+  }
+
+  function narr(text, headline){
+    state.headline = headline || state.headline;
+    state.text = text;
+  }
+
+  function log(text){
+    state.logs.unshift({date: currentDate(), text});
+    state.logs = state.logs.slice(0, 90);
+  }
+
+  function formatEffects(delta){
+    if (!delta) return '';
+    const labels = {
+      economy:'Economy', industry:'Industry', stability:'Stability', food:'Food', army:'Army', manpower:'Manpower', navy:'Navy', tech:'Technology', doctrine:'Doctrine', diplomacy:'Diplomacy', prestige:'Prestige', tension:'Tension', warExhaustion:'War Exhaustion', blockade:'Blockade', trench:'Trench Warfare', west:'West', east:'East', south:'South', casualties:'Casualties', gdpGrowth:'Real GDP Growth Rate', inflation:'Inflation'
+    };
+    const entries = Object.entries(delta)
+      .filter(([k,v]) => labels[k] && v !== 0)
+      .map(([k,v]) => `${labels[k]} ${v > 0 ? '+' : ''}${v}${k === 'gdpGrowth' ? '%' : ''}`);
+    return entries.length ? `<ul>${entries.map(e => `<li>${e}</li>`).join('')}</ul>` : '';
+  }
+
+  function doAction(id){
+    if (state.ended) return;
+    if (state.pendingEvent) {
+      const choice = state.pendingEvent.choices.find(c => c.id === id);
+      if (!choice) return;
+      resolvePendingChoice(choice);
+      return;
+    }
+    const action = actionsByPhase[state.phase].find(a => a.id === id);
+    if (!action || (action.condition && !action.condition())) return;
+    const before = state.phase;
+    const beforeTurn = state.turn;
+    
+    const eco = economicImpactMap[id];
+    if (eco) {
+      change({ gdpGrowth: eco.growth, population: eco.pop, inflation: eco.inf, outlook: eco.out });
+    }
+    
+    action.run();
+    log(`<strong>${action.title}.</strong> ${state.text}`);
+    if (!state.ended && state.phase === before && state.turn === beforeTurn) {
+      advanceTime();
+      seasonalEffects();
+      randomEvent();
+      evaluate();
+      if (!state.ended && state.phase === 'war') maybeTriggerCampaignEvent();
+      if (!state.ended && state.phase === 'peace') maybeTriggerPeaceCrisis();
+      if (!state.ended && state.phase === 'interwar') maybeTriggerInterwarDevelopment();
+      if (!state.ended && state.phase === 'secondwar') maybeTriggerSecondWarEvent();
+    }
+    render();
+  }
+
+  function resolvePendingChoice(choice){
+    const ev = state.pendingEvent;
+    const delta = choice.delta ? {...choice.delta} : {};
+    if (choice.resolve) Object.assign(delta, choice.resolve());
+    
+    const eco = economicImpactMap[choice.id];
+    if (eco) {
+      delta.gdpGrowth = eco.growth;
+      delta.population = eco.pop;
+      delta.inflation = eco.inf;
+      delta.outlook = eco.out;
+    }
+    
+    change(delta);
+    ev.used = true;
+    state.usedEvents[ev.id] = true;
+    state.lastEvent = `<div class="eventCard battle"><strong>${ev.title}: ${choice.title}</strong><br>${choice.outcome || 'The consequences ripple through the chancelleries and staff maps.'}${formatEffects(delta)}</div>`;
+    narr(choice.outcome || ev.text, ev.title);
+    log(`<strong>${ev.title}.</strong> ${choice.title}: ${choice.outcome || ''}`);
+    state.pendingEvent = null;
+    advanceTime();
+    seasonalEffects();
+    randomEvent();
+    evaluate();
+    if (!state.ended && state.phase === 'war') maybeTriggerCampaignEvent();
+    if (!state.ended && state.phase === 'interwar') maybeTriggerInterwarDevelopment();
+    if (!state.ended && state.phase === 'secondwar') maybeTriggerSecondWarEvent();
+    render();
+  }
+
+  function seasonalEffects(){
+    let targetedGrowth = 1.80;
+
+    let foreignTargets = {
+      uk: { growth: 1.50, inf: 0.05, pop: 0.03 },
+      france: { growth: 1.20, inf: 0.06, pop: 0.02 },
+      russia: { growth: 2.10, inf: 0.15, pop: 0.12 },
+      austria: { growth: 1.30, inf: 0.10, pop: 0.04 },
+      italy: { growth: 1.40, inf: 0.08, pop: 0.03 },
+      ottoman: { growth: 0.60, inf: 0.20, pop: 0.01 }
+    };
+
+    // --- NEW DEMOGRAPHIC MANPOWER CALCULATION ---
+    // Historic Germany mobilized ~19% of its total population. 
+    // This translates population into a dynamic pool, nullifying WW1 losses during the interwar era.
+    const activeCasualties = state.phase === 'interwar' ? 0 : (state.phase === 'secondwar' ? (state.casualties - (state.ww1Casualties || 0)) : state.casualties);
+    const maxManpowerPool = state.population * 1000 * 0.19; 
+    const currentManpowerPercentage = Math.max(0, Math.round(((maxManpowerPool - activeCasualties) / maxManpowerPool) * 100));
+    state.manpower = currentManpowerPercentage;
+
+    if (state.phase === 'crisis') {
+      change({tension: state.tension > 70 ? 2 : -1, population: 0.03, inflation: 0.05});
+      targetedGrowth = 0.50;
+      Object.keys(foreignTargets).forEach(k => { foreignTargets[k].growth = 0.20; foreignTargets[k].inf = 0.1; });
+    }
+    else if (state.phase === 'peace') {
+      change({stability:1, food:1, army:-1, navy:0, tension:-1, diplomacy:1, population: 0.05, inflation: -0.05});
+      targetedGrowth = 2.40 + ((state.outlook - 50) / 12);
+      if (state.month === 0) change({prestige:1, reforms:1});
+    }
+    else if (state.phase === 'interwar') {
+      const armsCost = Math.round((state.army + state.navy + state.airPower + state.armor) / 160);
+      const depressionDrag = state.depressionHit ? 3.50 : 0;
+      
+      targetedGrowth = 2.10 + ((state.outlook - 50) / 10) - armsCost - depressionDrag;
+      change({ inflation: state.depressionHit ? -0.2 : 0.1 });
+
+      Object.keys(foreignTargets).forEach(k => {
+        let baseDrag = state.depressionHit ? 4.00 : 0;
+        foreignTargets[k].growth = foreignTargets[k].growth - baseDrag;
+        foreignTargets[k].inf = state.depressionHit ? -0.4 : 0.1;
+      });
+
+      change({
+        food: 1,
+        stability: state.radicals > 55 ? -2 : state.legitimacy > 60 ? 1 : 0,
+        diplomacy: state.worldOrder > 55 ? 1 : 0,
+        tension: Math.round((state.revanchism + state.radicals) / 80) - (state.worldOrder > 60 ? 1 : 0),
+        revanchism: state.treaty ? Math.round((state.treaty.resentment || 0) / 35) : 0,
+        radicals: state.stability < 45 ? 2 : -1,
+        legitimacy: state.reforms > 55 ? 1 : 0,
+        tech: 1
+      });
+      if (state.year >= 1938 && state.tech > 70) change({atomicResearch: 1});
+      if ((state.secondWarCooldown || 0) > 0) change({tension:-2, warAims:-1, revanchism:-1});
+      else if ((state.interwarMonths || 0) < 72) change({tension:-1});
+    }
+    else if (state.phase === 'secondwar') {
+      const modernAdvantage = Math.round((state.armor + state.airPower + state.tech + state.doctrine) / 60);
+      targetedGrowth = -5.0 - (state.blockade / 10) - (state.warExhaustion / 12);
+      
+      Object.keys(foreignTargets).forEach(k => {
+        foreignTargets[k].growth = -4.50;
+        foreignTargets[k].inf = 1.5;
+        foreignTargets[k].pop = -0.06;
+      });
+
+      change({
+        food: state.britain ? -2 : -1,
+        stability: state.radicals > 65 ? -2 : -1,
+        warExhaustion: 3,
+        blockade: state.britain ? 2 : 0,
+        tech: 1,
+        west: modernAdvantage > 3 ? 1 : 0,
+        population: -0.08,
+        inflation: 1.2
+      });
+      if (state.usa) change({allies:-2, blockade:1});
+    }
+    else if (state.phase === 'settlement') {
+      const t = currentTreaty();
+      targetedGrowth = 0.50;
+      change({
+        warExhaustion: -1,
+        stability: t.harshness > 65 ? -2 : 1,
+        diplomacy: t.harshness > 65 ? -1 : 1,
+        food: state.blockade > 35 ? -1 : 0,
+        population: 0.01,
+        inflation: -0.1
+      });
+    }
+    else if (state.phase === 'war') {
+      const winter = state.month === 11 || state.month <= 1;
+      const blockadeHit = state.britain ? Math.max(1, Math.round(state.blockade/18)) : 0;
+      const trenchGrowth = Math.max(1, Math.round((Math.abs(state.west) < 45 ? 3 : 1) + state.warMonths/24));
+      
+      targetedGrowth = -4.20 - (state.blockade / 12) - (state.warExhaustion / 14);
+      
+      if (state.britain) { foreignTargets.uk.growth = -3.20; foreignTargets.uk.inf = 0.8; foreignTargets.uk.pop = -0.03; }
+      if (state.france) { foreignTargets.france.growth = -4.80; foreignTargets.france.inf = 1.4; foreignTargets.france.pop = -0.05; }
+      if (state.russia) { foreignTargets.russia.growth = -5.50; foreignTargets.russia.inf = 2.8; foreignTargets.russia.pop = -0.09; }
+      if (state.italy) { foreignTargets.italy.growth = -3.80; foreignTargets.italy.inf = 1.2; foreignTargets.italy.pop = -0.03; }
+      if (state.ottomans) { foreignTargets.ottoman.growth = -4.20; foreignTargets.ottoman.inf = 3.5; foreignTargets.ottoman.pop = -0.04; }
+      foreignTargets.austria.growth = -4.90; foreignTargets.austria.inf = 2.2; foreignTargets.austria.pop = -0.05;
+
+      change({
+        food: -(blockadeHit + (winter ? 2 : 0)),
+        stability: -(state.warExhaustion > 45 ? 2 : 1),
+        warExhaustion: winter ? 3 : 2,
+        blockade: state.britain ? 2 : 0,
+        trench: trenchGrowth,
+        tech: 1,
+        population: -0.05,
+        inflation: 0.4 + (blockadeHit * 0.2)
+      });
+      if (state.unrestrictedUboats) change({usAlarm: rand(4,8), blockade:-rand(1,3), diplomacy:-2});
+      if (state.italy) change({south: -rand(0,2), austriaStability:-1});
+      if (state.russia && !state.russiaCollapsed && state.east > 35) change({russiaAlarm:3});
+    }
+
+    if (state.russiaCollapsed) {
+      foreignTargets.russia.growth = -8.00;
+      foreignTargets.russia.inf = 25.0;
+      foreignTargets.russia.pop = -0.22;
+    }
+
+    state.gdpGrowth = parseFloat(((state.gdpGrowth * 0.82) + (targetedGrowth * 0.18)).toFixed(2));
+    let monthlyCompoundFactor = 1 + ((state.gdpGrowth / 100) / 12);
+    state.gdpPerCapita = Math.max(1200, Math.round(state.gdpPerCapita * monthlyCompoundFactor));
+
+    Object.keys(state.globalPowers).forEach(k => {
+      let p = state.globalPowers[k];
+      let t = foreignTargets[k];
+      p.growth = parseFloat(((p.growth * 0.85) + (t.growth * 0.15)).toFixed(2));
+      p.inflation = Math.max(0.1, parseFloat(((p.inflation * 0.85) + (t.inf * 0.15)).toFixed(1)));
+      p.pop = Math.max(5.0, parseFloat((p.pop + t.pop).toFixed(2)));
+      p.gdp = Math.max(400, Math.round(p.gdp * (1 + ((p.growth / 100) / 12))));
+    });
+  }
+
+  function randomEvent(){
+    if (state.pendingEvent || state.ended) return;
+    if (state.phase === 'crisis') {
+      const events = [
+        {p:.16, text:'A Serbian reply appears more conciliatory than Vienna expected. Hardliners call it evasive; diplomats call it usable.', delta:{serbiaCompromise:5, tension:-5, diplomacy:2, outlook: 4}},
+        {p:.14, text:'Russian newspapers demand that Serbia not be humiliated. St. Petersburg becomes harder to restrain.', delta:{russiaAlarm:5, tension:4, outlook: -2}},
+        {p:.12, text:'London quietly hints that a continental war will not be treated as a private Austro-Serbian matter.', delta:{britainAlarm:6, diplomacy:2, tension:2, outlook: -3}},
+        {p:.10, text:'Austrian ministers argue that delay only helps Serbia. Vienna wants an answer, not a seminar.', delta:{austriaConfidence:5, tension:4, outlook: -2}}
+      ];
+      applyEvent(events);
+      return;
+    }
+    if (state.phase === 'war') {
+      const events = [
+        {p:.10, text:'Food prices rise in Berlin. The home front is not collapsing, but patience is becoming a strategic resource.', delta:{stability:-4, warExhaustion:3, food:-3, inflation: 1.2}},
+        {p:.09, text:'A new artillery method improves creeping barrages and counter-battery fire.', delta:{tech:4, doctrine:3, army:2}},
+        {p:.10, text:'Rail congestion slows reserve movement. The general staff learns again that maps are cleaner than logistics.', delta:{army:-3, west:-2, east:-2}},
+        {p:.08, text:'A patriotic loan campaign succeeds, for now. The empire buys time with paper promises.', delta:{economy:3, stability:2, warExhaustion:-1, inflation: 0.6}},
+        {p:.08, text:'Social Democratic deputies warn that sacrifice without reform will break the Burgfrieden.', delta:{stability:-2, reforms:2, warExhaustion:2}},
+        {p:.07, text:'Neutral merchants complain about British interference and German retaliation alike. Diplomacy becomes another front.', delta:{diplomacy:-2, usAlarm:2}}
+      ];
+      if (!state.italy && state.warMonths >= 5 && state.diplomacy < 55 && state.allyCohesion < 65) {
+        events.push({p:.12, text:'Italy enters the war against Austria-Hungary. The southern front opens, and Vienna needs German help.', delta:{south:-18, austriaStability:-10, allyCohesion:-8, tension:5, outlook: -5}, flags:{italy:true}});
+      }
+      if (!state.ottomans && state.britain && state.diplomacy > 35 && state.warMonths > 4) {
+        events.push({p:.08, text:'The Ottoman Empire edges toward the Central Powers. Berlin gains strategic depth, but also another fragile partner.', delta:{prestige:4, diplomacy:-2, allyCohesion:3}, flags:{ottomans:true}});
+      }
+      if (!state.bulgaria && state.east > 15 && state.diplomacy > 35 && state.warMonths > 8) {
+        events.push({p:.07, text:'Bulgaria joins the Central Powers, hoping to settle Balkan scores. The alliance map tilts slightly eastward.', delta:{prestige:3, diplomacy:-1, east:5, allyCohesion:2}, flags:{bulgaria:true}});
+      }
+      if (!state.usa && state.usAlarm > 82) {
+        events.push({p:.20, text:'The United States enters the war. The immediate military effect is limited, but the clock now favors the Entente.', delta:{diplomacy:-12, prestige:-6, west:-10, blockade:8, warExhaustion:8, outlook: -15}, flags:{usa:true}});
+      }
+      applyEvent(events);
+      return;
+    }
+    if (state.phase === 'peace') {
+      const events = [
+        {p:.12, text:'Industrial exports surge. German machine tools and chemicals make Berlin richer without firing a shot.', delta:{economy:5, industry:4, prestige:2, outlook: 8}},
+        {p:.10, text:'Labor unrest tests the constitutional order. Reforms could stabilize the empire, but conservatives object.', delta:{stability:-4, reforms:2, outlook: -2}},
+        {p:.09, text:'A Balkan border quarrel returns to the newspapers. Europe has not become wise, merely tired.', delta:{tension:5, diplomacy:-1, outlook: -4}},
+        {p:.08, text:'A naval estimate frightens London. Even in peace, battleships are arguments made of steel.', delta:{navy:2, britainAlarm:5, tension:3, inflation: 0.3}}
+      ];
+      applyEvent(events);
+      return;
+    }
+
+    if (state.phase === 'interwar') {
+      const events = [
+        {p:.09, text:'A coalition budget deal passes after ugly speeches. It is not heroic, but functioning government is one of the rarest technologies in Europe.', delta:{stability:3, legitimacy:3, radicals:-2, outlook: 4}},
+        {p:.08, text:'Foreign newspapers describe Berlin as the keystone of the postwar order. That is useful until everyone starts blaming the keystone for the roof.', delta:{prestige:2, worldOrder:2, diplomacy:1, outlook: 3}},
+        {p:.08, text:'Veterans groups demand more benefits and more honor. Ignoring them is dangerous; obeying every demand is also dangerous.', delta:{stability:-2, radicals:2, prestige:1, inflation: 0.4}},
+        {p:.07, text:'Aviation enthusiasts demonstrate bombers and fast mail planes. The line between civilian progress and future terror is not comforting.', delta:{airPower:2, tech:1, tension:1}}
+      ];
+      applyEvent(events);
+      return;
+    }
+    if (state.phase === 'secondwar') {
+      const events = [
+        {p:.10, text:'Air raids test the home front. The damage is less important than the feeling that nobody is safely behind the lines anymore.', delta:{stability:-3, warExhaustion:3, airPower:1, inflation: 0.8}},
+        {p:.09, text:'Mechanized formations outrun their supply columns. Modern war is faster, but logistics remains the old god under a new uniform.', delta:{west:-2, east:-2, armor:1, warExhaustion:2}},
+        {p:.08, text:'A neutral state leans toward the opposing coalition after another diplomatic blunder.', delta:{diplomacy:-3, allies:-3, tension:1, outlook: -3}},
+        {p:.07, text:'Scientists whisper that atomic physics may someday become strategy. The cabinet does not fully understand the math and understands the implication too well.', delta:{atomicResearch:2, tech:1}}
+      ];
+      applyEvent(events);
+      return;
+    }
+    if (state.phase === 'settlement') {
+      const t = currentTreaty();
+      const events = [
+        {p:.10, text:'Neutral newspapers dissect the proposed treaty. Every clause is read as either justice, revenge, or weakness.', delta:{diplomacy: t.harshness > 55 ? -2 : 2, prestige: t.harshness > 55 ? 1 : -1}},
+        {p:.09, text:'Veterans and widows demand that the peace mean something. Symbolism becomes a domestic resource.', delta:{stability: t.harshness < 25 ? -3 : 1, prestige: t.harshness < 25 ? -2 : 2}},
+        {p:.08, text:'Industrialists lobby for markets, rails, and customs privileges rather than another province full of angry people.', delta:{economy:2, industry:2, diplomacy:-1, outlook: 5}}
+      ];
+      applyEvent(events);
+    }
+  }
+
+  function applyEvent(events){
+    const roll = Math.random();
+    let acc = 0;
+    for (const ev of events) {
+      acc += ev.p;
+      if (roll < acc) {
+        change(ev.delta || {});
+        if (ev.flags) Object.assign(state, ev.flags);
+        state.lastEvent = `<div class="eventCard"><strong>Dispatch.</strong> ${ev.text}${formatEffects(ev.delta)}</div>`;
+        log(`<strong>Dispatch.</strong> ${ev.text}`);
+        return;
+      }
+    }
+    state.lastEvent = '';
+  }
+
+  function startWar(reason){
+    state.phase = 'war';
+    state.tension = 100;
+    state.france = true;
+    state.russia = true;
+    state.warMonths = 0;
+    if (state.britainAlarm > 45 || state.belgiumInvaded) state.britain = true;
+    change({warExhaustion:5, blockade: state.britain ? 18 : 5, army:5, economy:-6, stability:-4, inflation: 2.0, outlook: -30});
+    state.headline = 'The Great War begins.';
+    state.text = reason + ' France and Russia are now enemies. Britain may intervene if Belgium is violated, if the naval war expands, or if Berlin becomes diplomatically isolated.';
+    log(`<strong>War begins.</strong> ${state.text}`);
+  }
+
+  function enterPeace(reason){
+    state.phase = 'peace';
+    state.tension = clamp(Math.min(state.tension, 38));
+    change({outlook: 15, inflation: -0.4});
+    state.headline = 'The crisis is contained.';
+    state.text = reason + ' Europe has not become peaceful. It has merely remained below the threshold of general war. During peacetime, build industry, reforms, diplomacy, and military readiness without letting another crisis ignite.';
+    log(`<strong>War averted.</strong> ${state.text}`);
+  }
+
+  function currentTreaty(){
+    if (!state.treaty) {
+      state.treaty = {
+        context: 'negotiated',
+        points: 4,
+        maxPoints: 4,
+        leverage: 50,
+        harshness: 10,
+        acceptance: 60,
+        durability: 50,
+        security: 45,
+        resentment: 25,
+        selected: []
+      };
+    }
+    if (!Array.isArray(state.treaty.selected)) state.treaty.selected = [];
+    return state.treaty;
+  }
+
+  function beginSettlement(context, headline, intro){
+    if (state.ended) return;
+    const leverage = clamp(50 + state.west/3 + state.east/4 + state.south/8 + state.prestige/6 + (state.russiaCollapsed ? 12 : 0) - (state.usa ? 12 : 0) - Math.max(0, state.warExhaustion - 55)/3);
+    let basePoints = context === 'victory' ? 7 : context === 'armistice' ? 3 : 5;
+    if (leverage >= 75) basePoints += 1;
+    if (leverage <= 35) basePoints -= 1;
+    basePoints = Math.max(2, Math.min(8, basePoints));
+    const baseAcceptance = clamp((context === 'victory' ? 72 : context === 'armistice' ? 54 : 64) + state.diplomacy/7 + state.peaceFeelers/8 - (state.usa ? 8 : 0));
+    state.phase = 'settlement';
+    state.pendingEvent = null;
+    state.treaty = {
+      context,
+      points: basePoints,
+      maxPoints: basePoints,
+      leverage,
+      harshness: context === 'victory' ? 18 : context === 'armistice' ? 4 : 9,
+      acceptance: baseAcceptance,
+      durability: context === 'armistice' ? 42 : 52,
+      security: context === 'victory' ? 58 : 45,
+      resentment: context === 'victory' ? 30 : 22,
+      selected: []
+    };
+    state.headline = headline;
+    state.text = `${intro} The guns are not the whole game anymore. You now have ${basePoints} treaty points to spend. Harsh terms can buy resources, prestige, and strategic depth, but they reduce acceptance and may build the next war into the peace.`;
+    state.lastEvent = `<div class="eventCard peace"><strong>Peace conference opened.</strong> Spend treaty points on demands, then submit the settlement. Acceptance matters most for negotiated peace and exhausted armistice; a military victory can impose more, but harshness still damages the future.</div>`;
+    log(`<strong>Peace conference opened.</strong> Context: ${context}. Leverage ${leverage}/100. Treaty points ${basePoints}.`);
+  }
+
+  function treatySelected(id){
+    const t = currentTreaty();
+    return t.selected.some(x => x.id === id);
+  }
+
+  function canDemand(id, cost, extraCondition){
+    const t = currentTreaty();
+    return state.phase === 'settlement' && !treatySelected(id) && t.points >= cost && (!extraCondition || extraCondition());
+  }
+
+  function addDemand(id, title, cost, terms){
+    const t = currentTreaty();
+    if (treatySelected(id) || t.points < cost) return;
+    t.selected.push({id, title, cost});
+    t.points -= cost;
+    t.harshness = clamp(t.harshness + (terms.harshness || 0));
+    t.acceptance = clamp(t.acceptance + (terms.acceptance || 0));
+    t.durability = clamp(t.durability + (terms.durability || 0));
+    t.security = clamp(t.security + (terms.security || 0));
+    t.resentment = clamp(t.resentment + (terms.resentment || 0));
+    
+    const eco = economicImpactMap[id];
+    if (eco) {
+      terms.delta = terms.delta || {};
+      terms.delta.gdpGrowth = eco.growth;
+      terms.delta.population = eco.pop;
+      terms.delta.inflation = eco.inf;
+      terms.delta.outlook = eco.out;
+    }
+    
+    change(terms.delta || {});
+    const effectLine = `<p class="small"><strong>Treaty effects:</strong> Harshness ${signed(terms.harshness || 0)}, Acceptance ${signed(terms.acceptance || 0)}, Durability ${signed(terms.durability || 0)}, Security ${signed(terms.security || 0)}, Resentment ${signed(terms.resentment || 0)}. Treaty points remaining: ${t.points}.</p>`;
+    state.lastEvent = `<div class="eventCard peace"><strong>Demand added: ${title}.</strong> ${terms.outcome || ''}${formatEffects(terms.delta)}${effectLine}</div>`;
+    narr(`${terms.outcome || 'The demand is added to the draft settlement.'} The treaty draft now has ${t.points} unspent point${t.points === 1 ? '' : 's'}.`, 'Treaty conference');
+  }
+
+  function signed(n){ return n > 0 ? `+${n}` : `${n}`; }
+
+  function treatyTermsList(){
+    const t = currentTreaty();
+    return t.selected.length ? t.selected.map(x => x.title).join('; ') : 'No major demands selected';
+  }
+
+  function finalizeTreaty(){
+    const t = currentTreaty();
+    const selectedCount = t.selected.length;
+    const acceptanceChance = clamp(t.acceptance + state.diplomacy/5 + state.peaceFeelers/8 + (t.context === 'victory' ? 24 : 0) - (t.harshness > 65 ? 10 : 0) - (state.usa ? 6 : 0), 5, 98);
+    const accepted = t.context === 'victory' || chance(acceptanceChance);
+    if (!accepted) {
+      const oldContext = t.context;
+      state.treaty = null;
+      state.phase = 'war';
+      change({peaceFeelers:-18, diplomacy:-8, prestige:-6, warExhaustion:8, stability:-5, west:-5, tension:6, outlook: -15});
+      state.headline = 'Treaty talks fail.';
+      state.text = `The proposed settlement fails at the conference table. The enemy does not believe Germany can impose it, and German hawks denounce compromise anyway. The ${oldContext} peace attempt collapses back into war.`;
+      state.lastEvent = `<div class="eventCard battle"><strong>Conference breakdown.</strong> Acceptance chance was ${acceptanceChance}%. The war resumes with worse morale and less diplomatic room.</div>`;
+      log(`<strong>Treaty failed.</strong> Acceptance chance ${acceptanceChance}%. War resumes.`);
+      return;
+    }
+
+    const moderate = t.harshness <= 45 && t.durability >= 55;
+    const harsh = t.harshness >= 68 || t.resentment >= 70;
+    const soft = t.harshness <= 18;
+    const strongSecurity = t.security >= 65;
+    const terms = treatyTermsList();
+    const scoreNote = `Treaty profile: harshness ${t.harshness}/100, acceptance ${acceptanceChance}%, durability ${t.durability}/100, security ${t.security}/100, resentment ${t.resentment}/100.`;
+    let title, body, positive;
+
+    if (harsh && t.context === 'victory') {
+      title = 'Victory Settlement, Revenge Included';
+      body = `Germany wins the peace conference on paper: ${terms}. The empire gains resources, prestige, and strategic depth, but the treaty is harsh enough to become a political weapon for every defeated nationalist movement in Europe. ${scoreNote}`;
+      positive = state.stability > 20 && state.food > 12;
+    } else if (harsh) {
+      title = 'A Peace Too Heavy to Hold';
+      body = `The treaty is accepted, but barely: ${terms}. It buys Germany concessions it may not have the legitimacy to enforce. The war stops; the settlement starts corroding immediately. ${scoreNote}`;
+      positive = false;
+    } else if (soft) {
+      title = 'Peace Without a Carthage';
+      body = `You choose restraint: ${terms}. Hawks call it a wasted victory or a humiliating draw, but the settlement leaves Europe with fewer revenge clauses and gives Germany room to recover instead of police half the continent. ${scoreNote}`;
+      positive = true;
+    } else if (moderate && strongSecurity) {
+      title = 'Durable German Settlement';
+      body = `The treaty balances force and restraint: ${terms}. Germany gets security and economic influence without making every neighbor’s humiliation the organizing principle of the next generation. ${scoreNote}`;
+      positive = true;
+    } else if (moderate) {
+      title = 'Continental Compromise';
+      body = `The settlement is imperfect but survivable: ${terms}. No faction gets everything. That is why it can hold. Germany exits the war scarred, powerful, and not entirely isolated. ${scoreNote}`;
+      positive = true;
+    } else {
+      title = 'Uneasy Hegemonic Peace';
+      body = `Germany gets a favorable settlement: ${terms}. The treaty is not insane, but it is heavy enough that the empire must now manage the resentment created by its own success. ${scoreNote}`;
+      positive = state.diplomacy > 25 && state.stability > 18;
+    }
+
+    state.treaty = t;
+    beginInterwar(title, body, positive);
+  }
+
+  function beginInterwar(title, body, positive){
+    state.phase = 'interwar';
+    state.ended = false;
+    state.pendingEvent = null;
+    state.interwarMonths = 0;
+    state.secondWarCooldown = 48;
+state.ww1Casualties = state.casualties;
+    const t = state.treaty;
+    const treatyDurability = t ? t.durability : 58;
+    const treatyHarshness = t ? t.harshness : 12;
+    const treatyResentment = t ? t.resentment : 24;
+    state.worldOrder = clamp((state.worldOrder || 50) + Math.round(treatyDurability/3) - Math.round(treatyHarshness/5));
+    state.revanchism = clamp((state.revanchism || 18) + Math.round(treatyResentment/2) + Math.max(0, treatyHarshness - 55));
+    state.radicals = clamp((state.radicals || 18) + Math.round(state.warExhaustion/6) + Math.max(0, treatyResentment - 50)/2 - Math.round(state.reforms/8));
+    state.legitimacy = clamp((state.legitimacy || 52) + (positive ? 8 : -8) + Math.round(state.reforms/5) - Math.round(treatyHarshness/8));
+    state.allies = clamp((state.allies || 35) + Math.round(state.diplomacy/3) + (state.britain ? -8 : 4) + (state.usa ? -8 : 3));
+    state.warAims = clamp(Math.min(78, treatyHarshness + Math.round((state.revanchism || 20)/2)));
+    const defeatedRadBase = t ? Math.round(treatyResentment/2) + Math.max(0, treatyHarshness - 45) + (t.context === 'victory' ? 12 : 0) - Math.round(treatyDurability/5) : 10;
+    const defeatedMilBase = t ? Math.round(treatyHarshness/2) + Math.round(treatyResentment/3) + (t.context === 'victory' ? 8 : 0) : 8;
+    state.loserRadicalism = clamp(defeatedRadBase);
+    state.loserMilitarism = clamp(defeatedMilBase);
+    state.loserSaberRattling = false;
+    state.tension = clamp(Math.min(state.tension, 42) + Math.round(state.revanchism/8));
+    state.blockade = 0;
+    state.warExhaustion = clamp(Math.round(state.warExhaustion/2));
+    
+    change({outlook: 20, inflation: -1.0});
+    
+    state.postwarReport = `<div class="eventCard peace"><strong>${title}.</strong> ${body}<br><span class="small">The scenario continues. The settlement now becomes a living political system, not a final screen.</span></div>`;
+    state.headline = 'The long century begins.';
+    state.text = `${title}. The guns stop, but the consequences begin. Through 1945, your job is to keep Germany prosperous, legitimate, technologically modern, and secure without creating the next catastrophe. Harsh settlements raise revanchism, but demobilization creates a temporary postwar cooling-off period before another general war can ignite. Weak settlements can invite revision. Economic shocks can radicalize both Germany and the defeated powers. Rearmament may deter war or make it inevitable.`;
+    state.lastEvent = state.postwarReport;
+    log(`<strong>Postwar era begins.</strong> ${title}`);
+  }
+
+  function interwarAgeMonths(){
+    return state.interwarMonths || 0;
+  }
+
+  function secondWarAutoReady(minMonths=48){
+    return state.phase === 'interwar' && interwarAgeMonths() >= minMonths && (state.secondWarCooldown || 0) <= 0;
+  }
+
+  function beginSecondWar(reason){
+    if (state.phase === 'secondwar') return;
+    state.phase = 'secondwar';
+    state.secondWar = true;
+    state.secondWarMonths = 0;
+    state.pendingEvent = null;
+    state.warExhaustion = clamp(Math.max(15, state.warExhaustion));
+    state.tension = 100;
+    const readiness = Math.round((state.army + state.armor + state.airPower + state.doctrine + state.tech) / 5);
+    const diplomaticBase = Math.round((state.diplomacy + state.allies + state.worldOrder) / 3);
+    state.west = clampFront(Math.round((readiness - 50) / 2 + rand(-8,8)));
+    state.east = clampFront(Math.round((readiness - 55) / 2 + rand(-10,6)));
+    state.south = clampFront(Math.round((state.allyCohesion + state.austriaStability - 100) / 3 + rand(-8,8)));
+    state.britain = state.britain || chance(45 + state.britainAlarm/2 - state.diplomacy/4);
+    state.usa = state.usa || chance(15 + state.usAlarm/2 + Math.max(0, 55 - diplomaticBase));
+    state.blockade = state.britain ? 24 : 6;
+    
+    change({inflation: 3.5, outlook: -40, population: -0.2});
+    
+    state.headline = 'A second general war begins.';
+    state.text = `${reason} Europe has learned from the last war, but not necessarily the right lesson. Tanks, aircraft, radio, propaganda, submarines, and mass politics now move faster than the old cabinets can think.`;
+    state.lastEvent = `<div class="eventCard battle"><strong>Second general war.</strong> This war was triggered by the condition of the interwar order, not by a fixed historical script.</div>`;
+    log('<strong>Second general war begins.</strong> ' + reason);
+  }
+
+  function concludeLongCentury(){
+    const positive = state.stability >= 35 && state.economy >= 35 && state.worldOrder >= 35 && (!state.secondWar || (state.west + state.east + state.south > -40));
+    let title, body;
+    if (state.secondWar) {
+      const frontTotal = state.west + state.east + state.south;
+      if (frontTotal >= 90 && state.stability > 25) {
+        title = '1945: Hegemony by Fire';
+        body = 'Germany survives the second general war in a dominant position, but victory has arrived wrapped in occupation duties, ruined cities, frightened neighbors, and the permanent knowledge that modern war can consume civilization itself.';
+      } else if (frontTotal >= -20 && state.diplomacy > 35) {
+        title = '1945: Exhausted Settlement';
+        body = 'The second war ends without a clean annihilation. The peace is negotiated by people who finally understand that victory without legitimacy is just a delayed explosion.';
+      } else {
+        title = '1945: Imperial Ruin';
+        body = 'The second general war breaks the imperial system. The map may still contain Germany, but the old political order cannot survive the scale of defeat, occupation, hunger, and radicalization.';
+      }
+    } else if (state.worldOrder >= 70 && state.radicals <= 35 && state.tension <= 55) {
+      title = '1945: The Catastrophe Averted';
+      body = 'Against the odds, the post-1914 order holds through depression, nationalism, arms races, and ideological fever. Europe is imperfect, armed, and suspicious, but it is not a continent of ruins.';
+    } else if (state.economy >= 65 && state.legitimacy >= 55) {
+      title = '1945: Prosperous Armed Peace';
+      body = 'Germany reaches 1945 wealthy and heavily armed. The peace held, but not because Europe became wise. It held because your state stayed legitimate enough at home and careful enough abroad.';
+    } else {
+      title = '1945: Cold Powder Keg';
+      body = 'The great war did not return by 1945, but the system is ugly: radical movements, brittle alliances, and unresolved grievances are stacked like ammunition crates in a hot room.';
+    }
+    endGame(title, body, positive);
+  }
+
+  function renderTreatyStatus(){
+    if (state.phase !== 'settlement' || !state.treaty) return '';
+    const t = currentTreaty();
+    const selected = t.selected.length ? t.selected.map(x => `<li>${x.title} <span class="small">(${x.cost} pt${x.cost === 1 ? '' : 's'})</span></li>`).join('') : '<li>No major demands selected yet.</li>';
+    return `<div class="eventCard peace"><strong>Treaty Draft</strong><br><span class="small">Context: ${t.context}. Points left: ${t.points}/${t.maxPoints}. Leverage: ${t.leverage}/100.</span><ul>${selected}</ul><div class="pillList"><span class="pill">Harshness ${t.harshness}</span><span class="pill">Acceptance ${t.acceptance}</span><span class="pill">Durability ${t.durability}</span><span class="pill">Security ${t.security}</span><span class="pill">Resentment ${t.resentment}</span></div></div>`;
+  }
+
+function renderGlobalComparisonTable(){
+    const container = document.getElementById('globalComparisonContainer');
+    if (!container) return;
+    
+    let rowsHTML = `
+      <tr class="compTableRow">
+        <td class="playerRow">Germany (You)</td>
+        <td class="playerRow">$${state.gdpPerCapita}</td>
+        <td class="playerRow">${state.gdpGrowth >= 0 ? '+' : ''}${state.gdpGrowth.toFixed(2)}%</td>
+        <td class="playerRow">${state.population.toFixed(2)}M</td>
+        <td class="playerRow">${state.inflation.toFixed(1)}%</td>
+      </tr>
+    `;
+
+    Object.keys(state.globalPowers).forEach(k => {
+      let p = state.globalPowers[k];
+      let isCollapsed = state.russiaCollapsed && k === 'russia';
+      rowsHTML += `
+        <tr class="compTableRow">
+          <td>${p.name}</td>
+          <td>${isCollapsed ? '<span style="color:var(--danger)">Broken</span>' : '$' + p.gdp}</td>
+          <td>${isCollapsed ? '-8.00%' : (p.growth >= 0 ? '+' : '') + p.growth.toFixed(2) + '%'}</td>
+          <td>${p.pop.toFixed(2)}M</td>
+          <td>${p.inflation.toFixed(1)}%</td>
+        </tr>
+      `;
+    });
+
+    container.innerHTML = `
+      <table class="compTable">
+        <thead><tr><th>Empire</th><th>GDP/Cap</th><th>Growth</th><th>Pop</th><th>Inflation</th></tr></thead>
+        <tbody>${rowsHTML}</tbody>
+      </table>
+    `;
+  }
+  function evaluate(){
+    if (state.ended) return;
+    if (state.phase === 'crisis') {
+      if (state.tension >= 96) return startWar('Mobilization, fear, and alliance logic have overrun the diplomats.');
+      if (state.serbiaCompromise >= 28 && state.tension <= 48 && state.russiaAlarm <= 55) return enterPeace('A compromise settlement punishes conspirators while preserving Serbian sovereignty. Vienna claims satisfaction, Russia avoids humiliation, and Berlin looks less reckless than its enemies hoped.');
+      if (state.year > 1914 && state.tension < 65) return enterPeace('The July Crisis drags into negotiation rather than war. Nobody is happy, which is usually how diplomacy survives.');
+      return;
+    }
+    if (state.phase === 'peace') {
+      if (state.tension >= 90 || state.russiaAlarm >= 95 || state.britainAlarm >= 95) return startWar('A later crisis finally breaks the balance that July 1914 did not break.');
+      if (state.year >= 1920) return beginInterwar('A German Century Without the Great War', 'The July catastrophe was avoided. Germany enters the 1920s richer, more industrial, and more legitimate than the empire of 1914, but the long century still has nationalism, imperial rivalry, financial panic, technology races, and fools with maps.', true);
+      return;
+    }
+    if (state.phase === 'war') {
+      if (state.east >= 88 && state.russia && !state.russiaCollapsed) {
+        state.russiaCollapsed = true;
+        state.russia = false;
+        change({prestige:8, diplomacy:-3, east:12, warExhaustion:-4, army:4, outlook: 10});
+        state.lastEvent = `<div class="eventCard peace"><strong>Russia collapses.</strong> The eastern front breaks politically before it breaks cleanly on the map. A treaty question now hangs over Berlin: take everything, or take enough?</div>`;
+        log('<strong>Russia collapses.</strong> The eastern front is no longer the same war.');
+      }
+      if (state.west >= 92 && state.franceResolve <= 55 && !state.usa) return beginSettlement('victory', 'France asks for terms.', 'German armies force France into negotiations before the home front breaks. Victory is real, but the treaty will decide whether victory becomes stability or a revenge machine.');
+      if (state.west >= 100) return beginSettlement('victory', 'Paris is forced to terms.', 'The Western Front gives way. France accepts negotiations under the shadow of German guns. The empire can demand much, but every demand has a political half-life.');
+      if (state.west <= -96) return endGame('Defeat in the West', 'The western front breaks the wrong way. Once enemy armies threaten the industrial heartland, diplomacy becomes surrender by another name.', false);
+      if (state.stability <= 3 || state.food <= 2) return endGame('Home Front Collapse', 'The army still has formations on the map, but the country behind them has cracked. Hunger, strikes, radicalization, and military exhaustion do what enemy offensives could not do alone.', false);
+      if (state.warExhaustion >= 100 || state.manpower <= 1) return endGame('The Empire Runs Out of Men and Patience', 'The war has consumed the human and political reserves of the empire. There is no brilliant operation left, only accounting.', false);
+      if (state.peaceFeelers >= 70 && state.diplomacy >= 45 && state.warExhaustion > 45) return beginSettlement('negotiated', 'Negotiated peace becomes possible.', 'You find the off-ramp before the machine eats everything. Nobody gets the victory posters they wanted. That is the point. Now you must choose terms that the other side can actually sign.');
+      const longWar = state.warMonths >= 48;
+      const veryLongWar = state.warMonths >= 60;
+      if (longWar && state.west > -35 && state.stability > 25 && state.food > 20 && state.diplomacy > 38 && state.warExhaustion > 45) return beginSettlement('armistice', 'Exhausted armistice talks open.', `After ${state.warMonths} months of war, all sides can still lie about victory, but none can afford the truth. The armistice can preserve Germany from occupation, but only if the settlement is not delusional.`);
+      if (veryLongWar && (state.warExhaustion >= 72 || state.stability < 20 || state.food < 18 || state.manpower < 15)) return endGame('Late-War Breakdown', `The war has lasted ${state.warMonths} months. Victory has become abstract and suffering has become concrete. The empire has too little food, too little trust, and too many enemies.`, false);
+    }
+    if (state.phase === 'interwar') {
+      if (state.year >= 1945) return concludeLongCentury();
+      if (state.stability <= 2 || state.legitimacy <= 1) return endGame('Regime Collapse Before 1945', 'The imperial system fails before another formal war can decide anything. Legitimacy is not decorative. Once it is gone, orders become suggestions.', false);
+      const monthsSinceFirstWar = state.interwarMonths || 0;
+      const canAutoSecondWar = secondWarAutoReady(48) && state.year >= 1929;
+      const canDepressionWar = secondWarAutoReady(60) && state.year >= 1930;
+      const canDefeatedWar = secondWarAutoReady(72) && state.year >= 1933;
+      if (canAutoSecondWar && (state.tension >= 96 || (state.revanchism >= 88 && state.radicals >= 65) || state.warAims >= 92)) return beginSecondWar('The settlement has rotted into mobilization. Revanchism, fear, and rearmament turn diplomacy into a countdown.');
+      if (canDepressionWar && state.depressionHit && state.economy <= 18 && state.radicals >= 65) return beginSecondWar('Economic collapse radicalizes the continent. Governments that cannot feed people start promising borders, enemies, and miracles.');
+      if (canDefeatedWar && state.depressionHit && state.loserSaberRattling && (state.loserRadicalism >= 78 || state.loserMilitarism >= 82) && state.tension >= 62) return beginSecondWar('The defeated powers radicalized during the Depression, saber-rattling hardened into war planning, and the old settlement finally breaks under its own humiliation clauses.');
+      if (monthsSinceFirstWar < 48 && state.tension >= 90) {
+        state.lastEvent = `<div class="eventCard peace"><strong>Postwar cooling-off period.</strong> War tension remains dangerous, but demobilized armies, exhausted publics, reconstruction needs, and fresh memories of catastrophe prevent it from instantly becoming a second general war. Cooling-off months remaining: ${state.secondWarCooldown || 0}.</div>`;
+      }
+      return;
+    }
+    if (state.phase === 'secondwar') {
+      if (state.year >= 1945) return concludeLongCentury();
+      if (state.stability <= 2 || state.food <= 2 || state.manpower <= 1) return endGame('Second War Home-Front Collapse', 'The second general war does what the first could not, or did not: it breaks the state from behind the lines. Hunger, bombing, fear, and exhaustion become more powerful than the army.', false);
+      if (state.west <= -100 || state.east <= -100) return endGame('Second War Defeat', 'Modern war moves too fast for a dignified unraveling. Once the front breaks, the regime is not negotiating from strength. It is negotiating over the terms of its disappearance.', false);
+      if (state.west >= 100 && state.east >= 70 && state.allies >= 45) return endGame('Second War Victory Before 1945', 'Germany wins the second general war before the world can fully mobilize against it. The victory is enormous, dangerous, and morally unstable: dominating a continent is not the same as pacifying it.', true);
+      return;
+    }
+  }
+
+  function endGame(title, body, positive){
+    state.phase = 'end';
+    state.ended = true;
+    state.score = calculateScore(positive);
+    state.headline = title;
+    state.text = `<div class="ending ${positive ? '' : 'badEnd'}"><h2>${title}</h2><p>${body}</p><p><strong>Final score: ${state.score}</strong></p><p class="small">Score rewards survival, stability, economic strength, diplomacy, and military success. It punishes casualties, hunger, exhaustion, and diplomatic isolation.</p></div>`;
+    log(`<strong>Scenario complete.</strong> ${title}`);
+  }
+
+  function calculateScore(positive){
+    let s = 0;
+    s += state.economy + state.industry + state.stability + state.food + state.diplomacy + state.prestige;
+    s += Math.max(0, state.west) + Math.max(0, state.east) + Math.max(0, state.south);
+    s += state.russiaCollapsed ? 25 : 0;
+    s += !state.britain ? 20 : 0;
+    s += !state.usa ? 25 : -15;
+    s += Math.round(state.gdpPerCapita / 120);
+    s += Math.round(state.gdpGrowth * 10);
+    if (state.treaty) {
+      s += Math.round((state.treaty.durability || 0) / 2);
+      s += Math.round((state.treaty.security || 0) / 3);
+      s -= Math.round((state.treaty.harshness || 0) / 4);
+      s -= Math.round((state.treaty.resentment || 0) / 4);
+    }
+    s += positive ? 60 : -60;
+    s -= Math.round(state.casualties / 18);
+    s -= state.warExhaustion + state.blockade;
+    return Math.round(s);
+  }
+// --- END OF PART 2 ---
+function canLaunch(id){
+    if (state.usedEvents[id] || state.pendingEvent || state.phase !== 'war') return false;
+    if (id === 'verdun') return state.france && state.warMonths >= 4 && state.trench >= 20 && state.army >= 45 && state.west > -55 && state.west < 70;
+    if (id === 'gorlice') return state.russia && !state.russiaCollapsed && state.warMonths >= 5 && state.army >= 48 && state.east > -70;
+    if (id === 'spring') return state.warMonths >= 12 && state.army >= 50 && state.manpower >= 25 && state.west > -70 && (state.russiaCollapsed || state.east >= 55 || !state.russia);
+    return false;
+  }
+
+  const actionsByPhase = {
+    crisis: [
+      {id:'blank_cheque_limited', title:'Back Austria, but set limits', desc:'Support Vienna while privately warning against reckless annexations.', run(){ change({prestige:6, army:3, diplomacy:-2, tension:5, austriaConfidence:9, russiaAlarm:4, britainAlarm:2}); narr('You offer Austria-Hungary firm backing, but your ambassador stresses that Berlin will not bless unlimited chaos. Vienna is pleased, though not entirely restrained. Russia reads the signal as pressure.');}},
+      {id:'full_blank_cheque', title:'Give Vienna a free hand', desc:'Maximum loyalty to Austria-Hungary, maximum diplomatic risk.', run(){ change({prestige:9, army:2, diplomacy:-8, tension:12, austriaConfidence:18, russiaAlarm:10, franceResolve:5, britainAlarm:6}); narr('Berlin gives Vienna what it wanted: confidence without brakes. The Austrians harden their ultimatum. In St. Petersburg, even moderates begin speaking of humiliation.');}},
+      {id:'conference', title:'Call a great-power conference', desc:'Invite London, Paris, Vienna, Rome, and St. Petersburg to bargain.', run(){ const success = chance(state.diplomacy + 15 - state.tension/2); change({diplomacy:7, prestige: success ? 2 : -3, tension: success ? -13 : -5, russiaAlarm: success ? -10 : -3, britainAlarm:-6, serbiaCompromise: success ? 12 : 4}); narr(success ? 'The conference proposal lands well in London and Rome. Vienna grumbles, but the Austrians cannot ignore the optics. The crisis cools, at least for the moment.' : 'The conference proposal sounds civilized, but Vienna dislikes delay and Russia suspects a trap. Still, the mere act of talking buys precious time.');}},
+      {id:'pressure_vienna', title:'Pressure Vienna to accept mediation', desc:'Risk Austrian anger to keep the Balkans from detonating Europe.', run(){ const backlash = chance(40 + state.austriaConfidence/4); change({diplomacy:8, tension:-14, prestige: backlash ? -8 : -3, austriaConfidence:-14, russiaAlarm:-8, britainAlarm:-5, serbiaCompromise:10}); narr(backlash ? 'Vienna feels betrayed. The German alliance creaks, but Europe breathes. Your generals warn that prestige lost today may invite danger tomorrow.' : 'Austria grudgingly accepts the logic of mediation. You have traded theatrical strength for actual control.');}},
+      {id:'serbia_face_save', title:'Offer Serbia a face-saving settlement', desc:'Punish conspirators, preserve Serbian sovereignty, reduce Russian pressure.', run(){ const accepted = chance(55 + state.diplomacy/3 - state.tension/4); change({diplomacy:9, tension: accepted ? -18 : -7, prestige: accepted ? 1 : -4, serbiaCompromise: accepted ? 18 : 6, russiaAlarm: accepted ? -14 : -4, austriaConfidence:-8}); narr(accepted ? 'A formula emerges: prosecutions, observers, apologies, but no conquest. Serbia can swallow it. Austria can claim satisfaction. Russia can stand down without losing face.' : 'The settlement is too clever for the men who want a reckoning. Still, it gives the anti-war factions a document to wave.');}},
+      {id:'partial_readiness', title:'Order partial readiness', desc:'Prepare quietly without announcing full mobilization.', run(){ change({army:9, economy:-2, stability:-1, tension:7, russiaAlarm:6, franceResolve:3}); narr('Rail timetables are checked. Reservists are quietly inventoried. The army becomes sharper, but every quiet movement has an echo abroad.');}},
+      {id:'full_mobilize', title:'Full mobilization', desc:'Seize initiative. This probably means war.', run(){ change({army:14, economy:-6, stability:-5, tension:25, russiaAlarm:16, franceResolve:12, britainAlarm:8}); narr('The machine begins to move. Once mobilization starts, the railway logic becomes political logic. Europe hears the steel wheels turning.'); if (state.tension >= 90) startWar('Mobilization has outrun diplomacy. The war plans are no longer folders. They are orders.');}},
+      {id:'personal_telegram', title:'Send a personal telegram to the Tsar', desc:'Try monarch-to-monarch restraint before the generals take over.', run(){ const success = chance(45 + state.diplomacy/3 - state.russiaAlarm/4); change({diplomacy:5, prestige: success ? 2 : -2, tension: success ? -11 : -3, russiaAlarm: success ? -13 : -4}); narr(success ? 'The Tsar replies cautiously. Nobody trusts anyone, but the tone softens. Personal diplomacy has not solved the crisis, but it has slowed the avalanche.' : 'The telegram is sincere, but bureaucracy and fear blunt its force. Russia does not stop preparing.');}}
+    ],
+    peace: [
+      {id:'industrial_plan', title:'Industrial modernization', desc:'Expand steel, chemicals, rail capacity, and machine tools.', run(){ change({economy:5, industry:7, stability:-1, army:1, tension:1}); narr('Factories expand. Rail bottlenecks ease. The empire becomes harder to blockade and harder to intimidate, though workers notice who gets rich first.');}},
+      {id:'social_reform', title:'Constitutional and labor reforms', desc:'Trade conservative irritation for long-term domestic legitimacy.', run(){ change({stability:8, reforms:8, diplomacy:3, prestige:-2, tension:-2}); narr('Reform does not make the empire liberal overnight, but it reduces the sense that the state only asks for obedience. Stability bought with dignity is stronger than stability bought with police files.');}},
+      {id:'civilian_research', title:'Fund civilian scientific research', desc:'Endow the Kaiser Wilhelm Institutes to scale non-military applications in materials science and production synthesis.', run(){ change({tech:6, economy:-2, industry:3, prestige:2}); narr('State endowments pour into laboratories and universities. Civilian operations leverage developments in synthesized compounds and processing efficiency, improving foundational real output structures.');}},
+      {id:'army_modernize', title:'Modernize the army', desc:'Invest in artillery, communications, rail logistics, and doctrine.', run(){ change({army:7, doctrine:5, tech:3, economy:-3, tension:4, russiaAlarm:3, franceResolve:2}); narr('The General Staff gets its guns, radios, rails, and exercises. Europe gets the message too. Deterrence and provocation still look annoyingly similar.');}},
+      {id:'naval_restraint', title:'Pause the naval race', desc:'Ease British alarm and redirect money toward the economy.', run(){ change({navy:-2, economy:4, industry:2, diplomacy:6, britainAlarm:-10, tension:-5, prestige:-1}); narr('The admirals sulk. London notices. A Germany that is not visibly trying to outbuild Britain is a Germany with more diplomatic room to breathe.');}},
+      {id:'naval_program', title:'Fund the High Seas Fleet', desc:'Build prestige and naval leverage, while risking Britain.', run(){ change({navy:8, industry:3, economy:-4, prestige:5, britainAlarm:9, tension:5}); narr('Steel slides into the water. Nationalists cheer. British planners do not. You have bought deterrence, danger, and a very expensive symbol.');}},
+      {id:'balkan_mediation', title:'Mediate the Balkans', desc:'Keep Austria, Russia, and Serbia from creating a second fuse.', run(){ const success = chance(state.diplomacy + state.reforms/3 - state.tension/3); change({diplomacy: success ? 8 : 3, tension: success ? -10 : -3, prestige: success ? 3 : -2, russiaAlarm: success ? -7 : -2, austriaConfidence: success ? -3 : 2}); narr(success ? 'The Balkan quarrel is cooled by guarantees, inspectors, and face-saving language. It is boring. That is why it works.' : 'The mediation effort produces communiques, not trust. Still, every month without a general war is a victory over stupidity.');}},
+      {id:'end_peace_run', title:'Enter the long peace timeline', desc:'Lock in the avoided-war outcome and continue toward 1945.', condition:() => state.year >= 1916 && state.tension < 55, run(){ beginInterwar('Peace Consolidated', 'You choose consolidation over glory. Germany remains powerful, Europe remains tense, and the catastrophe of a general war has been avoided for now. The game now continues into the long 20th century.', true);}}
+    ],
+    war: [
+      {id:'schlieffen', title:'Schlieffen-style western gamble', desc:'Violate Belgium, rush west, and risk bringing Britain fully in.', condition:() => !state.schlieffenUsed, run(){ state.schlieffenUsed = true; state.belgiumInvaded = true; const britainJoins = state.britain || chance(75 + state.britainAlarm/3); state.britain = britainJoins; const breakthrough = chance(state.army + state.doctrine - state.trench/2 - 35); change({west: breakthrough ? 24 : 10, east:-8, army:-5, manpower:-4, casualties: breakthrough ? 85 : 135, prestige: breakthrough ? 8 : -3, diplomacy:-14, britainAlarm:20, blockade: britainJoins ? 22 : 6, warExhaustion:6, tension:5}); narr(breakthrough ? 'The right wing surges through Belgium and northern France. It is fast, brutal, and diplomatically poisonous. Britain treats Belgian neutrality as a line crossed in ink and blood.' : 'Belgium slows the timetable. The invasion still gains ground, but the clean decisive victory promised by staff maps does not appear. Britain is now much harder to keep out.');}},
+      {id:'western_offensive', title:'Western offensive', desc:'Push toward decision in France. Higher trench levels make this costly.', run(){ const odds = state.army + state.doctrine + state.tech/2 - state.trench - state.warExhaustion/2 + rand(-20,20); const win = odds > 52; change({west: win ? rand(8,16) : -rand(2,8), army: win ? -2 : -5, manpower:-rand(2,5), casualties: win ? rand(60,120) : rand(120,220), warExhaustion: win ? 4 : 8, prestige: win ? 4 : -5, franceResolve: win ? -3 : 2, trench:2}); narr(win ? 'The western attack gains ground after a punishing artillery preparation. The question is whether the map movement was worth the dead.' : 'The offensive meets wire, artillery, reserves, and mud. The casualty lists are longer than the captured ground.');}},
+      {id:'eastern_offensive', title:'Eastern offensive', desc:'Seek maneuver against Russia before attrition decides the empire.', condition:() => state.russia && !state.russiaCollapsed, run(){ const odds = state.army + state.doctrine + state.east/3 - state.warExhaustion/3 + rand(-18,18); const win = odds > 48; change({east: win ? rand(10,20) : -rand(4,12), west:-rand(0,4), army: win ? -1 : -4, manpower:-rand(1,4), casualties: win ? rand(45,100) : rand(90,180), warExhaustion: win ? 3 : 7, prestige: win ? 5 : -4, russiaAlarm: win ? 6 : -2, austriaStability: win ? 3 : -4}); narr(win ? 'The eastern front rewards movement. Russian armies give ground, and Vienna temporarily stops sounding like a man falling down stairs.' : 'The eastern offensive stalls against distance, weather, and numbers. The Russians bend less than promised.');}},
+      {id:'defensive_posture', title:'Defensive attrition posture', desc:'Dig in, conserve manpower, and make the enemy pay.', run(){ const success = chance(55 + state.doctrine/3 + state.tech/3 - state.warExhaustion/4); change({army: success ? 2 : -1, manpower: success ? 1 : -1, casualties: success ? rand(25,60) : rand(60,110), warExhaustion: success ? 1 : 4, west: success ? rand(0,4) : -rand(1,5), east: state.russia ? (success ? rand(0,3) : -rand(1,4)) : 0, trench:5, prestige: success ? -1 : -3}); narr(success ? 'The army digs, registers artillery, and lets enemy attacks spend themselves. This is not glorious, but the casualty columns are less obscene than an offensive.' : 'The defensive line holds unevenly. The enemy pays, but so do you. There is no cheap month in a continental war.');}},
+      {id:'war_industry', title:'Total war industry', desc:'Prioritize shells, nitrates, rails, substitutes, and ration logistics.', run(){ change({industry:7, army:4, tech:3, economy:-3, stability:-3, food:-2, warExhaustion:2, doctrine:2}); narr('Civilian life is squeezed into the shape of military need. Shell output rises. So do queues, resentment, and the suspicion that victory has become an accounting problem.');}},
+      {id:'peace_feelers', title:'Send peace feelers', desc:'Probe for a settlement before victory becomes impossible.', run(){ const traction = chance(state.diplomacy + state.warExhaustion/2 - Math.max(0,state.prestige-65)/3); change({peaceFeelers: traction ? 14 : 6, diplomacy: traction ? 4 : -1, prestige: traction ? -1 : -4, warExhaustion: traction ? -2 : 1, stability: traction ? 2 : -1}); narr(traction ? 'Neutral diplomats report that the enemy is tired enough to listen, though not tired enough to admit it. A peace faction begins to have something real to discuss.' : 'The peace feelers leak before they land. Hawks call it weakness. Allies call it betrayal. Still, the idea now exists.');}},
+      {id:'formal_peace', title:'Open formal peace conference', desc:'Turn feelers into treaty talks. Best from strength, exhaustion, or strong diplomacy.', condition:() => state.peaceFeelers >= 35 && state.diplomacy >= 28, run(){ const odds = clamp(state.diplomacy + state.peaceFeelers/2 + state.west/5 + state.east/7 + (state.russiaCollapsed ? 10 : 0) - (state.usa ? 12 : 0) - Math.max(0, 35 - state.prestige)/2); const ok = chance(odds); if (ok) beginSettlement(state.west >= 55 || state.east >= 70 ? 'negotiated' : 'armistice', 'Formal peace conference convenes.', 'Neutral mediators have enough signals from both camps to bring the war to a table. The armies still matter, but now the treaty language matters too.'); else { change({peaceFeelers:8, diplomacy:-5, prestige:-4, warExhaustion:4, stability:-2}); narr(`The conference proposal does not land. The other side suspects weakness, your hawks suspect betrayal, and neutral diplomats ask for more proof that Germany can either win or compromise. Estimated acceptance climate was ${odds}%.`, 'Peace conference rebuffed'); }}},
+      {id:'uboats', title:'Unrestricted U-boat campaign', desc:'Hurt Britain’s supply lines, but risk the United States.', condition:() => state.britain && !state.unrestrictedUboats, run(){ state.unrestrictedUboats = true; const shock = chance(55 + state.navy/3); change({blockade:-10, navy:-2, diplomacy:-10, usAlarm:28, prestige:4, britainAlarm:8, warExhaustion:-2}); narr(shock ? 'The submarines bite hard. British shipping losses surge. Washington is furious, and Berlin must now win the race between British hunger and American intervention.' : 'The U-boat order escalates the naval war without producing immediate decision. Washington is furious anyway.');}},
+      {id:'naval_sortie', title:'Risk a fleet sortie', desc:'Challenge British naval pressure or preserve the fleet as leverage.', condition:() => state.britain, run(){ const odds = state.navy + state.tech/2 - state.blockade/3 + rand(-25,25); const win = odds > 55; change({navy: win ? -3 : -10, blockade: win ? -8 : 8, prestige: win ? 7 : -8, casualties: win ? rand(10,35) : rand(25,70), diplomacy: win ? -2 : 1, warExhaustion: win ? -1 : 4}); narr(win ? 'The High Seas Fleet bloodies the Royal Navy enough to complicate the blockade. Not Trafalgar in reverse, but not nothing.' : 'The sortie fails to break British control. Worse, dreadnought losses are national humiliation measured in steel.');}},
+      {id:'support_austria', title:'Shore up Austria-Hungary', desc:'Send guns, advisors, and political support to keep your ally alive.', run(){ change({allyCohesion:7, austriaStability:9, south: state.italy ? 5 : 1, east: state.russia ? 4 : 0, west:-2, army:-2, economy:-2, prestige:2}); narr('Vienna steadies. This is strategically necessary and emotionally exhausting. Germany increasingly feels like the adult supervising a room full of loaded rifles.');}},
+      {id:'front_leave_rotation', title:'Rotate troops home on leave', desc:'Reduce war exhaustion by pulling battered units out of the line. Costs readiness and ground.', condition:() => state.warExhaustion >= 8 || state.stability <= 55, run(){ const eastCost = state.russia && !state.russiaCollapsed ? -3 : 0; const southCost = state.italy ? -2 : 0; change({warExhaustion:-9, stability:3, manpower:2, army:-4, west:-4, east:eastCost, south:southCost, prestige:-2, casualties:rand(10,35)}); narr('You order a real rotation system: leave trains, rest camps, replacement drafts, medical screening, and fewer units kept in the furnace until they break. The army loses tempo, but exhaustion finally moves downward instead of only upward.');}},
+      {id:'home_front_relief', title:'Home-front relief program', desc:'Stabilize civilians with ration reform, coal priority, family aid, and price controls.', condition:() => state.stability <= 82 || state.warExhaustion >= 15 || state.blockade >= 20, run(){ const blockadeDrag = state.blockade > 55 ? -1 : 0; change({stability:9 + blockadeDrag, warExhaustion:-4, food:-3, economy:-5, industry:-1, reforms:3, radicals:-3, diplomacy:1}); narr('The government attacks the home-front problem directly: ration boards are cleaned up, coal deliveries are prioritized, soldiers’ families get aid, and profiteers get public examples made of them. It is expensive and not glamorous. It works better than speeches.');}},
+      {id:'national_unity_cabinet', title:'Form a national unity cabinet', desc:'Raise domestic stability through shared responsibility and reform promises.', condition:() => state.stability <= 72 || state.radicals >= 30 || state.warExhaustion >= 35, run(){ const conservativeBacklash = chance(30 + state.reforms/4); change({stability: conservativeBacklash ? 5 : 8, reforms:7, legitimacy:5, diplomacy:2, prestige: conservativeBacklash ? -5 : -3, warExhaustion:-2, radicals:-5, army: conservativeBacklash ? -2 : -1}); narr(conservativeBacklash ? 'You bring liberals, centrists, and Social Democrats closer to responsibility for the war government. It steadies the streets, but the old elites mutter that the throne is bargaining with the crowd.' : 'A unity cabinet makes sacrifice feel less like a royal order and more like a national bargain. The political center gets stronger, and the radicals lose some oxygen.');}},
+      {id:'launch_verdun', title:'Launch Verdun-style offensive', desc:'A deliberate attritional blow against France, available when the west has hardened.', condition:() => canLaunch('verdun'), run(){ triggerSpecificEvent('verdun', true);}},
+      {id:'launch_gorlice', title:'Launch Gorlice-Tarnów breakthrough', desc:'Concentrate artillery in the east to crack Russia or rescue Austria.', condition:() => canLaunch('gorlice'), run(){ triggerSpecificEvent('gorlice', true);}},
+      {id:'launch_spring', title:'Launch Spring Offensive', desc:'Redeploy east-front strength west for one immense decision.', condition:() => canLaunch('spring'), run(){ triggerSpecificEvent('spring', true);}}
+    ],
+    settlement: [
+      {id:'treaty_no_annex', title:'No annexations, open trade', desc:'1 point. Soft peace: high acceptance, lower prestige.', condition:() => canDemand('treaty_no_annex', 1), run(){ addDemand('treaty_no_annex', 'No annexations and open trade', 1, {harshness:-12, acceptance:18, durability:18, security:-4, resentment:-14, delta:{diplomacy:8, stability:4, prestige:-6, economy:2, warExhaustion:-5}, outcome:'Berlin proposes mutual withdrawal, prisoner exchange, open trade, and no punitive annexations. The generals hate how little it gives them. Europe notices how much it prevents.'});}},
+      {id:'treaty_belgium_restore', title:'Restore Belgian sovereignty', desc:'1 point. Big boost with Britain and neutrals.', condition:() => canDemand('treaty_belgium_restore', 1, () => state.belgiumInvaded || state.britain), run(){ addDemand('treaty_belgium_restore', 'Restored Belgian sovereignty with guarantees', 1, {harshness:-6, acceptance:16, durability:14, security:-3, resentment:-10, delta:{diplomacy:10, blockade:-12, navy:-2, prestige:-4, britainAlarm:-12}, outcome:'Germany agrees to evacuate Belgium and bind its neutrality to a new guarantee regime. It is painful for prestige, but it removes the cleanest moral argument against Berlin.'});}},
+      {id:'treaty_belgian_coast', title:'Demand Belgian coast bases', desc:'3 points. Naval leverage, huge British resentment.', condition:() => canDemand('treaty_belgian_coast', 3, () => state.west >= 40 || currentTreaty().context === 'victory'), run(){ addDemand('treaty_belgian_coast', 'German naval rights on the Belgian coast', 3, {harshness:24, acceptance:-20, durability:-18, security:14, resentment:22, delta:{navy:8, prestige:8, diplomacy:-14, britainAlarm:18, industry:2}, outcome:'The coast gives Germany a dagger pointed at Britain. It also guarantees that Britain will spend the next decade thinking about how to break the hand holding it.'});}},
+      {id:'treaty_rhine_security', title:'Western frontier security', desc:'2 points. Fortresses, recognition, and demilitarized zones.', condition:() => canDemand('treaty_rhine_security', 2), run(){ addDemand('treaty_rhine_security', 'Western frontier security clauses', 2, {harshness:8, acceptance:-7, durability:-2, security:13, resentment:6, delta:{army:3, prestige:5, diplomacy:-4, franceResolve:-5}, outcome:'France must recognize the existing frontier and accept limits near the border. It is not a huge annexation, but it makes defeat legally visible.'});}},
+      {id:'treaty_mitteleuropa', title:'Mitteleuropa customs bloc', desc:'2 points. Economic empire without outright annexation.', condition:() => canDemand('treaty_mitteleuropa', 2), run(){ addDemand('treaty_mitteleuropa', 'Mitteleuropa customs and rail bloc', 2, {harshness:14, acceptance:-10, durability:-4, security:8, resentment:11, delta:{economy:10, industry:6, diplomacy:-7, prestige:6, stability:-2}, outcome:'Instead of painting the map, Berlin writes customs schedules, rail privileges, and market access into the treaty. It is empire by invoice, which can be more durable than empire by flag, but not automatically less resented.'});}},
+      {id:'treaty_eastern_buffers', title:'Eastern buffer states', desc:'2 points. Available after Russian collapse or major eastern success.', condition:() => canDemand('treaty_eastern_buffers', 2, () => state.russiaCollapsed || state.east >= 60), run(){ addDemand('treaty_eastern_buffers', 'Eastern buffer states under German influence', 2, {harshness:18, acceptance:-12, durability:-10, security:16, resentment:18, delta:{food:8, economy:6, army:3, diplomacy:-8, prestige:5}, outcome:'Poland, the Baltics, and borderlands become strategic cushions and economic sources. The map looks safer. The people inside the map may disagree.'});}},
+      {id:'treaty_reparations', title:'Demand reparations', desc:'2 points. Cash now, grievance later.', condition:() => canDemand('treaty_reparations', 2), run(){ addDemand('treaty_reparations', 'Enemy reparations payments', 2, {harshness:20, acceptance:-15, durability:-16, security:0, resentment:22, delta:{economy:12, prestige:6, diplomacy:-12, stability:2}, outcome:'Reparations help sell the war at home and patch the budget. They also turn the peace into a monthly reminder of humiliation for the defeated.'});}},
+      {id:'treaty_naval_concession', title:'Naval concession to Britain', desc:'1 point. Reduce blockade hostility, sacrifice prestige and fleet ambition.', condition:() => canDemand('treaty_naval_concession', 1, () => state.britain || state.blockade > 20), run(){ addDemand('treaty_naval_concession', 'Naval limitation bargain with Britain', 1, {harshness:-4, acceptance:15, durability:13, security:-5, resentment:-8, delta:{diplomacy:10, navy:-8, blockade:-15, prestige:-5, britainAlarm:-14}, outcome:'Germany accepts naval limits or inspections in exchange for lifting the blockade and normalizing trade. Admirals call it surrender. Hungry civilians call it dinner.'});}},
+      {id:'treaty_reforms', title:'Veterans and constitutional reforms', desc:'1 point. Stabilize Germany after the war.', condition:() => canDemand('treaty_reforms', 1), run(){ addDemand('treaty_reforms', 'Veterans benefits and constitutional reform pledge', 1, {harshness:-2, acceptance:5, durability:15, security:0, resentment:-4, delta:{stability:12, economy:-5, reforms:12, warExhaustion:-6, prestige:-2}, outcome:'The settlement includes domestic reform, veterans benefits, and a promise that sacrifice buys citizenship, not just medals. This does not excite annexationists. It may save the state.'});}},
+      {id:'treaty_austria_balkans', title:'Austro-Balkan guarantee', desc:'1 point. Keep the alliance from rotting after the shooting stops.', condition:() => canDemand('treaty_austria_balkans', 1), run(){ addDemand('treaty_austria_balkans', 'Austro-Balkan guarantee and inspection regime', 1, {harshness:2, acceptance:4, durability:10, security:6, resentment:-2, delta:{allyCohesion:8, austriaStability:10, diplomacy:3, prestige:2, economy:-2}, outcome:'The treaty tries to keep Vienna alive without giving it a blank check forever. Inspectors, guarantees, and boring commissions do more for peace than another heroic speech.'});}},
+      {id:'treaty_plebiscites', title:'Border plebiscites', desc:'1 point. Less imperial, more legitimate, less direct control.', condition:() => canDemand('treaty_plebiscites', 1), run(){ addDemand('treaty_plebiscites', 'Border plebiscites and minority protections', 1, {harshness:-8, acceptance:12, durability:12, security:-4, resentment:-14, delta:{diplomacy:12, prestige:-3, stability:3}, outcome:'Disputed border regions get votes, minority protections, and international observers. The result is less obedient than conquest and more legitimate than conquest.'});}},
+      {id:'finalize_treaty', title:'Submit the treaty', desc:'End the war if accepted, then continue into the long 20th-century order.', run(){ finalizeTreaty();}}
+    ],
+    interwar: [
+      {id:'reconstruction', title:'Reconstruction and welfare', desc:'Build legitimacy with housing, veterans programs, insurance, and food security.', run(){ change({stability:7, legitimacy:8, radicals:-5, economy:-3, food:3, reforms:5}); narr('The state spends money on people who might otherwise spend their anger on politics. It is expensive. So is collapse.');}},
+      {id:'european_security', title:'Build a European security pact', desc:'Make the settlement boring, legalistic, and harder to overthrow.', run(){ const ok = chance(state.diplomacy + state.worldOrder/2 - state.revanchism/3); change({diplomacy: ok ? 8 : 3, worldOrder: ok ? 9 : 3, tension: ok ? -7 : -2, allies: ok ? 7 : 2, prestige: ok ? 3 : -1, revanchism: ok ? -3 : 0}); narr(ok ? 'Guarantees, arbitration clauses, arms transparency, and trade access make Europe less exciting in the best possible way.' : 'The pact becomes a stack of signatures and reservations. Still, even weak institutions create habits that mobs and generals must work around.');}},
+      {id:'civilian_research', title:'Fund civilian scientific research', desc:'Endow the Kaiser Wilhelm Institutes to scale non-military applications in materials science and production synthesis.', run(){ change({tech:6, economy:-2, industry:3, prestige:2}); narr('State endowments pour into laboratories and universities. Civilian operations leverage developments in synthesized compounds and processing efficiency, improving foundational real output structures.');}},
+      {id:'controlled_rearmament', title:'Controlled rearmament', desc:'Modernize without making every neighbor panic.', run(){ change({army:5, airPower:4, armor:4, doctrine:4, tech:2, economy:-4, tension:4, diplomacy:-1, warAims:3}); narr('Germany rearms with an accountant’s face and a general’s intent. It improves deterrence while leaving enough ambiguity for diplomats to lie usefully.');}},
+      {id:'mechanized_doctrine', title:'Fund mechanized doctrine', desc:'Tanks, trucks, radios, staff exercises, and fast operational thinking.', run(){ change({armor:8, doctrine:6, tech:3, industry:2, economy:-5, tension:3, prestige:2}); narr('The cavalry romantics lose another meeting. Engines, radios, fuel logistics, and combined arms become the army’s new grammar.');}},
+      {id:'air_power', title:'Build air power', desc:'Invest in fighters, bombers, air defense, and aviation industry.', run(){ change({airPower:8, tech:4, industry:2, economy:-5, tension:4, prestige:3}); narr('Air power promises speed, reach, and terror. Every minister loves the first two words and pretends not to hear the third.');}},
+      {id:'economic_stabilization', title:'Economic stabilization', desc:'Fight unemployment, credit panic, and radical street politics.', run(){ const depression = state.depressionHit || state.year >= 1929; change({economy: depression ? 8 : 4, stability:5, radicals:-6, legitimacy:4, industry:2, prestige:-1}); narr(depression ? 'Public works, credit guarantees, and emergency bargaining slow the panic. The radicals hate competence because it deprives them of oxygen.' : 'The economy is tuned before catastrophe forces improvisation. Boring fiscal statecraft beats romantic speeches.');}},
+      {id:'constitutional_monarchy', title:'Deepen constitutional monarchy', desc:'Make the crown less brittle by sharing real power.', run(){ change({legitimacy:10, reforms:9, stability:6, radicals:-4, prestige:-4, warAims:-3, worldOrder:3}); narr('The throne gives away some power to keep the institution alive. Reactionaries call it weakness. History may call it maintenance.');}},
+      {id:'intelligence_service', title:'Expand intelligence services', desc:'Watch radicals, rivals, and treaty-breakers before they become crises.', run(){ change({intelligence:8, stability:2, radicals:-3, diplomacy:-1, tension:1}); narr('Files thicken. Informants talk. Some plots are real. Some are bureaucratic hallucinations. The trick is knowing which is which.');}},
+      {id:'mitteleuropa_integration', title:'Integrate Mitteleuropa', desc:'Turn economic influence into durable institutions.', condition:() => state.treaty && treatySelected('treaty_mitteleuropa'), run(){ change({economy:8, industry:5, worldOrder:3, diplomacy:-2, revanchism:3, allies:4}); narr('Customs schedules, common rails, credit lines, and commercial courts do what annexation does badly: make dependence routine. Some neighbors call it prosperity. Others call it a velvet cage.');}},
+      {id:'soft_revision', title:'Soft treaty revision', desc:'Offer concessions, plebiscites, trade, and guarantees to lower resentment.', run(){ change({worldOrder:7, diplomacy:6, revanchism:-8, tension:-5, prestige:-4, security:-2, legitimacy:2}); narr('Berlin gives up some paper advantages to buy something more useful: fewer people willing to die overturning the settlement. Hawks are furious, which is usually a sign that arithmetic has entered politics.');}},
+      {id:'force_revision', title:'Force revision by pressure', desc:'Use threats and mobilization to rewrite the order in Germany’s favor.', run(){ change({prestige:7, army:4, warAims:10, tension:12, revanchism:7, diplomacy:-9, worldOrder:-8, allies:-3}); narr('The move works on the day’s front page. It also teaches Europe that Germany’s signature expires when Germany dislikes the terms. That lesson has a cost.');}},
+      {id:'risk_second_war', title:'Risk a second general war', desc:'Start or accept escalation rather than keep managing the peace.', condition:() => state.year >= 1930 && secondWarAutoReady(36) && (state.tension >= 65 || state.warAims >= 60 || state.revanchism >= 55), run(){ beginSecondWar('Berlin chooses escalation before the diplomatic order decays on someone else’s timetable.');}}
+    ],
+    secondwar: [
+      {id:'modern_offensive', title:'Modern combined-arms offensive', desc:'Use armor, aircraft, radios, and speed for decision.', run(){ const odds = state.army + state.armor + state.airPower + state.doctrine + state.tech/2 - state.warExhaustion - state.blockade/2 + rand(-35,35); const win = odds > 105; change({west: win ? rand(12,24) : -rand(4,12), east: win ? rand(4,12) : -rand(2,8), armor:-rand(1,4), airPower:-rand(1,4), manpower:-rand(2,6), casualties: win ? rand(80,180) : rand(160,340), warExhaustion: win ? 5 : 10, prestige: win ? 6 : -7}); narr(win ? 'Speed, armor, air support, and radio coordination rupture the enemy line. Modern doctrine looks brilliant until it reaches the limits of fuel and politics.' : 'The offensive exposes the difference between owning tanks and mastering mechanized war. The front moves, but not in the direction promised.');}},
+      {id:'strategic_defense', title:'Elastic strategic defense', desc:'Trade space and prestige for time, reserves, and lower losses.', run(){ change({west:-2, east:-1, army:3, manpower:2, casualties:rand(40,95), warExhaustion:-2, stability:2, prestige:-3, doctrine:2}); narr('The army bends rather than shatters. Newspapers hate retreats. Quartermasters understand them.');}},
+      {id:'air_defense', title:'Prioritize air defense', desc:'Protect cities and industry from bombing.', run(){ change({airPower:4, industry:1, economy:-3, stability:5, warExhaustion:-3, tech:2}); narr('Fighters, flak, radar experiments, shelters, and civil defense blunt the terror from above. Nobody feels safe, but fewer people feel abandoned.');}},
+      {id:'civil_defense_relief', title:'Civil defense and relief drive', desc:'Lower exhaustion and raise stability with shelters, evacuation plans, and family support.', condition:() => state.warExhaustion >= 10 || state.stability <= 70, run(){ change({stability:7, warExhaustion:-7, economy:-4, industry:-2, food:-2, legitimacy:3, radicals:-3, airPower:1}); narr('Shelters, evacuation schedules, emergency food distribution, compensation for bombed-out families, and honest casualty reporting make the state look less useless under modern war. The price is real, but so is the political oxygen it buys.');}},
+      {id:'total_war_economy', title:'Total war economy', desc:'Mobilize production at heavy social cost.', run(){ change({industry:8, army:5, airPower:3, armor:3, economy:-4, stability:-6, warExhaustion:5, radicals:4, manpower:-2}); narr('Production surges because the state stops asking politely. Output rises. So does the bill that will come due in politics, hunger, and exhaustion.');}},
+      {id:'eastern_decision', title:'Seek decision in the east', desc:'A high-risk campaign against the eastern coalition.', run(){ const odds = state.army + state.armor + state.doctrine + state.allies/2 - state.east/4 - state.warExhaustion + rand(-30,30); const win = odds > 95; change({east: win ? rand(14,26) : -rand(8,18), west:-rand(0,5), casualties: win ? rand(90,210) : rand(200,420), manpower:-rand(3,7), warExhaustion: win ? 6 : 12, prestige: win ? 7 : -8, food: win ? 3 : -4}); narr(win ? 'The east bends under concentrated force. The victory is strategically huge and logistically hungry.' : 'The eastern campaign becomes distance, weather, resistance, and casualty arithmetic. The map is bigger than the plan.');}},
+      {id:'coalition_diplomacy', title:'Coalition diplomacy', desc:'Try to split enemies or keep neutrals neutral.', run(){ const ok = chance(state.diplomacy + state.intelligence/2 + state.worldOrder/3 - state.warAims/2); change({diplomacy: ok ? 7 : 2, allies: ok ? 9 : 3, blockade: ok ? -4 : 0, tension:-1, prestige: ok ? 2 : -2, usAlarm: ok ? -7 : 2}); narr(ok ? 'A neutral stays neutral, a rival hesitates, or an enemy coalition argues with itself. This is what victory looks like before the shooting starts.' : 'The diplomats produce motion, not leverage. Still, every neutral not fully hostile is worth paperwork.');}},
+      {id:'seek_second_peace', title:'Seek negotiated peace', desc:'End the second war before modern destruction goes all the way.', condition:() => state.year >= 1939 || state.warExhaustion >= 45, run(){ const odds = clamp(state.diplomacy + state.allies/2 + (state.west + state.east)/5 - state.warAims/2 - (state.usa ? 10 : 0)); const ok = chance(odds); if (ok) endGame('Second War Negotiated Peace', `The second general war ends at a table before 1945. Nobody gets the clean victory propaganda promised. That is why there are still cities left to govern. Acceptance climate was ${odds}%.`, true); else { change({diplomacy:-5, prestige:-5, warExhaustion:7, stability:-4, allies:-3}); narr(`The peace feeler fails. The enemy reads it as weakness, your hawks read it as betrayal, and the war continues uglier than before. Acceptance climate was ${odds}%.`); }}}
+    ],
+    end: [
+      {id:'noop', title:'Scenario complete', desc:'Start a new game or export your save.', run(){}}
+    ]
+  };
+
+// --- END OF PART 3 ---
+const campaignEvents = [
+    {id:'marne', title:'The Marne Crisis', subtitle:'A rapid western advance meets a desperate French counterstroke.', weight:12, condition:() => state.france && !state.usedEvents.marne && state.warMonths >= 1 && state.west >= 15 && state.west <= 78, text:'Your western armies have advanced fast enough to frighten Paris, but speed has stretched the line. The French sense a flank. The staff wants one more lunge; the logisticians look physically ill.', choices:[{id:'drive_paris', title:'Drive on Paris', desc:'Accept logistical risk for a chance at decision.', delta:{casualties:150, army:-5, manpower:-4, warExhaustion:7, diplomacy:-3, prestige:2}, resolve(){ const ok = chance(state.army + state.doctrine - state.trench/2 - 28); return ok ? {west:26, franceResolve:-12, prestige:8} : {west:-24, franceResolve:6, prestige:-10, army:-5};}, outcome:'The order goes out: forward. Either Paris trembles, or the entire right wing discovers that marching faster does not make supply trains teleport.'},{id:'consolidate', title:'Consolidate the line', desc:'Give up the clean knockout dream to avoid disaster.', delta:{west:3, army:3, manpower:1, trench:5, prestige:-4, warExhaustion:-1}, outcome:'The western armies halt and dig rather than overextend. Nationalists rage about lost glory. The staff quietly knows how close the line came to snapping.'},{id:'peace_from_strength', title:'Offer terms from strength', desc:'Use the advance to seek mediation.', delta:{peaceFeelers:14, diplomacy:6, prestige:-2, franceResolve:-3, west:-2}, outcome:'Berlin floats terms while its armies still stand on French soil. The offer is self-serving, but self-serving peace is still peace.'}]},
+    {id:'tannenberg', title:'Tannenberg Opportunity', subtitle:'Russian armies overextend into East Prussia.', weight:12, condition:() => state.russia && !state.usedEvents.tannenberg && state.warMonths >= 1 && state.east <= 35 && state.army >= 45, text:'Russian columns are moving with confidence and bad coordination. Your eastern commanders see a chance for encirclement, but it requires rail precision and nerve.', choices:[{id:'encircle', title:'Attempt the encirclement', desc:'High reward, real risk.', delta:{army:-2, casualties:rand(35,80), manpower:-2}, resolve(){ const ok = chance(state.army + state.doctrine + state.tech/3 - 38); return ok ? {east:30, prestige:12, russiaAlarm:10, austriaStability:6, warExhaustion:-3} : {east:-16, prestige:-8, warExhaustion:5};}, outcome:'The eastern rail net becomes a weapon. If the timing works, Russia suffers a humiliating disaster. If not, Germany has gambled with its own frontier.'},{id:'cautious_defense', title:'Cautious defense', desc:'Avoid catastrophe and bleed the Russians.', delta:{east:6, trench:2, army:2, casualties:rand(25,55), prestige:-1}, outcome:'You refuse the cinematic move and choose a safer defense. It will not inspire paintings, but the frontier holds.'},{id:'shift_west', title:'Strip the east for the west', desc:'Prioritize France and accept eastern danger.', delta:{west:8, east:-12, army:-1, prestige:-3, austriaStability:-5}, outcome:'The eastern commanders protest. You decide the war must be won in the west, even if East Prussia pays for the timetable.'}]},
+    {id:'ypres', title:'Ypres Sector Crisis', subtitle:'Industrial war enters a nastier phase.', weight:8, condition:() => state.france && !state.usedEvents.ypres && state.warMonths >= 4 && state.trench >= 18 && Math.abs(state.west) < 70, text:'A salient in Flanders becomes a laboratory of mud, artillery, and chemical proposals. The army asks permission to use every tool industry can make.', choices:[{id:'gas', title:'Authorize gas attack', desc:'Temporary tactical edge, diplomatic and moral cost.', delta:{west:12, tech:4, diplomacy:-10, usAlarm:6, britainAlarm:6, casualties:rand(70,140), warExhaustion:5, prestige:2}, outcome:'The gas opens the line and stains the war. The tactical gain is real. So is the precedent.'},{id:'artillery', title:'Rely on artillery and defense', desc:'Slower, less diplomatically toxic.', delta:{west:4, doctrine:5, tech:3, casualties:rand(45,90), warExhaustion:3, diplomacy:1}, outcome:'The army refines artillery methods instead of crossing a new threshold. Nobody calls it humane. They call it less indefensible.'},{id:'refuse', title:'Refuse escalation', desc:'Preserve diplomacy and take the military criticism.', delta:{diplomacy:7, prestige:-5, army:-2, west:-4, usAlarm:-4}, outcome:'The generals accuse you of sentimentality. Neutral newspapers notice restraint. The trenches remain hungry.'}]},
+    {id:'verdun', title:'Verdun Offensive', subtitle:'A fortress sector becomes a furnace.', weight:10, condition:() => canLaunch('verdun'), text:'The French line can be attacked at a symbolic fortress sector. The plan is not merely to take ground, but to force France to spend men it cannot replace. This is exactly as ugly as it sounds.', choices:[{id:'bleed_france', title:'Attack to bleed France', desc:'Mass artillery and accept huge casualties.', delta:{casualties:rand(180,320), manpower:-8, army:-5, warExhaustion:12, trench:5}, resolve(){ const ok = chance(state.army + state.tech + state.doctrine - state.warExhaustion - 55); return ok ? {west:18, franceResolve:-15, prestige:7} : {west:-10, franceResolve:5, prestige:-9, stability:-4};}, outcome:'Verdun becomes a furnace. The plan may crack French resolve, or it may teach both sides that arithmetic can be a war crime.'},{id:'limited_verdun', title:'Limited offensive', desc:'Take pressure without committing to a meat grinder.', delta:{casualties:rand(90,160), manpower:-4, army:-2, warExhaustion:6, west:6, franceResolve:-4, doctrine:3}, outcome:'The attack is contained before it becomes an empire-sized obsession. The gain is smaller. So are the casualty lists.'},{id:'cancel_verdun', title:'Cancel the plan', desc:'Conserve strength for another road to victory.', delta:{army:3, manpower:2, prestige:-4, warExhaustion:-2, peaceFeelers:4}, outcome:'The staff hates abandoning a prepared blow. The home front will never know how many sons were saved by an unsigned order.'}]},
+    {id:'somme', title:'Somme Offensive', subtitle:'The Entente tries to break the western deadlock.', weight:10, condition:() => state.france && !state.usedEvents.somme && state.warMonths >= 8 && state.trench >= 30 && (state.britain || state.usa || state.west > -40), text:'Enemy guns open along a broad front. The attack is not subtle. It is an industrial argument that Germany can be buried under shells and infantry.', choices:[{id:'elastic', title:'Elastic defense', desc:'Trade ground to save men and smash attacks with counterfire.', delta:{west:-6, casualties:rand(80,150), manpower:-3, doctrine:6, warExhaustion:4}, outcome:'The line bends instead of breaking. Old-school officers complain about yielding ground. The casualty reports prove the point.'},{id:'hold_every_yard', title:'Hold every yard', desc:'Preserve prestige, pay heavily.', delta:{west:2, casualties:rand(170,300), manpower:-8, stability:-4, warExhaustion:10, prestige:3}, outcome:'The order is simple: no retreat. It stiffens the line and empties villages. Germany holds the map with blood.'},{id:'counterattack', title:'Immediate counterattack', desc:'Try to turn the offensive into an enemy disaster.', delta:{casualties:rand(130,240), manpower:-6, army:-4, warExhaustion:8}, resolve(){ const ok = chance(state.army + state.doctrine + state.tech/2 - state.trench/2 - 50); return ok ? {west:12, prestige:8, franceResolve:-6} : {west:-18, prestige:-9, stability:-3};}, outcome:'Counterattack promises drama. It may also promise exactly the kind of losses the enemy wanted you to suffer.'}]},
+    {id:'brusilov', title:'Brusilov-style Offensive', subtitle:'Russia tests Austria-Hungary with infiltration and mass pressure.', weight:10, condition:() => state.russia && !state.usedEvents.brusilov && state.warMonths >= 7 && state.austriaStability < 70, text:'Reports from the east are bad: Russian attacks are better coordinated than expected, and Austrian units are bending. Vienna asks for German reserves immediately.', choices:[{id:'send_reserves', title:'Send reserves to Austria', desc:'Save the alliance, weaken the west.', delta:{east:12, south: state.italy ? 3 : 0, west:-6, austriaStability:12, allyCohesion:8, casualties:rand(70,140), army:-3, prestige:3}, outcome:'German reserves stiffen the line. Austria survives another crisis, which is starting to feel like Germany’s second full-time job.'},{id:'let_austria_absorb', title:'Let Austria absorb the blow', desc:'Conserve German strength, risk ally collapse.', delta:{east:-15, austriaStability:-18, allyCohesion:-12, prestige:-6, warExhaustion:3}, outcome:'You refuse to drain Germany for every Austrian emergency. The logic is cold. The alliance consequences are colder.'},{id:'counter_in_east', title:'Counteroffensive in the east', desc:'Try to punish Russian overextension.', delta:{casualties:rand(90,180), army:-4, manpower:-4, warExhaustion:6}, resolve(){ const ok = chance(state.army + state.doctrine - state.warExhaustion/2 - 42); return ok ? {east:20, russiaAlarm:9, austriaStability:6, prestige:7} : {east:-12, austriaStability:-8, prestige:-6};}, outcome:'A counterstroke might convert Austria’s crisis into Russia’s disaster. Or it might add German losses to Austrian ones.'}]},
+    {id:'gorlice', title:'Gorlice-Tarnów Offensive', subtitle:'A concentrated artillery breakthrough in the east.', weight:9, condition:() => canLaunch('gorlice'), text:'The eastern front offers what the west increasingly denies: a chance for maneuver. Concentrated artillery could crack Russian positions and rescue Austria-Hungary from strategic suffocation.', choices:[{id:'full_breakthrough', title:'Full breakthrough operation', desc:'Mass guns and reserves for a decisive eastern blow.', delta:{casualties:rand(80,160), army:-3, manpower:-4, west:-3, warExhaustion:5}, resolve(){ const ok = chance(state.army + state.tech + state.doctrine - 60 + state.east/3); return ok ? {east:30, russiaAlarm:15, austriaStability:12, prestige:10} : {east:-8, austriaStability:-5, prestige:-6};}, outcome:'The guns begin a new kind of eastern battle. If the line cracks, Russia may never fully recover.'},{id:'austrian_led', title:'Let Austria lead with German support', desc:'Cheaper for Germany, less reliable.', delta:{east:10, austriaStability:5, allyCohesion:4, casualties:rand(45,100), army:-1, prestige:1}, outcome:'Vienna gets the starring role and German staff work keeps the play from collapsing. The result is useful, if not decisive.'},{id:'cancel_east', title:'Save strength for the west', desc:'Decline the eastern opportunity.', delta:{west:4, east:-3, austriaStability:-4, prestige:-3, army:2}, outcome:'The east can wait, you decide. Russia and Austria both take note, for opposite reasons.'}]},
+    {id:'jutland', title:'Jutland Fleet Action', subtitle:'The High Seas Fleet can challenge British sea control.', weight:7, condition:() => state.britain && !state.usedEvents.jutland && state.warMonths >= 6 && state.navy >= 38, text:'The fleet sees a chance to draw out part of the Royal Navy. A tactical success could weaken the blockade. A strategic defeat could turn expensive ships into expensive reefs.', choices:[{id:'decisive_battle', title:'Seek decisive battle', desc:'Risk the fleet for a blockade breakthrough.', delta:{casualties:rand(15,50)}, resolve(){ const ok = chance(state.navy + state.tech/2 + rand(-20,20) - 45); return ok ? {navy:-5, blockade:-14, prestige:9, britainAlarm:5} : {navy:-16, blockade:7, prestige:-11, warExhaustion:4};}, outcome:'The dreadnoughts steam out under enormous expectations. The North Sea is a courtroom with shells.'},{id:'fleet_in_being', title:'Preserve fleet in being', desc:'Keep the navy as a threat rather than a corpse.', delta:{navy:2, prestige:-2, blockade:2, warExhaustion:1}, outcome:'The fleet remains a strategic threat, which sounds better in memoranda than it feels under blockade.'},{id:'commerce_focus', title:'Focus on commerce pressure', desc:'Avoid battle, expand submarine and raider pressure.', delta:{blockade:-5, navy:-2, usAlarm:8, diplomacy:-4, prestige:2}, outcome:'The navy avoids the set-piece battle and turns to pressure. The British hate it. So do neutrals.'}]},
+    {id:'gallipoli', title:'Dardanelles Campaign', subtitle:'The Entente attacks the Ottoman route.', weight:6, condition:() => state.ottomans && state.britain && !state.usedEvents.gallipoli && state.warMonths >= 5, text:'The Entente tries to force the Straits and open a route to Russia. The Ottomans ask for German advisors, guns, and confidence.', choices:[{id:'reinforce_ottomans', title:'Reinforce the Ottomans', desc:'Help turn the landing into an Entente humiliation.', delta:{east:6, prestige:6, diplomacy:-2, economy:-2, army:-1, casualties:rand(20,55), allyCohesion:5}, outcome:'German support helps stiffen Ottoman defense. A failed Entente landing improves Central Power morale and complicates aid to Russia.'},{id:'minimal_help', title:'Send minimal aid', desc:'Save resources for Europe.', delta:{prestige:-2, allyCohesion:-3, east:-2, army:1}, outcome:'The Ottomans receive advice, not salvation. Berlin keeps its resources, and its ally remembers the distinction.'},{id:'exploit_propaganda', title:'Exploit the propaganda victory', desc:'Turn Ottoman resistance into a global message.', delta:{prestige:4, diplomacy:2, usAlarm:-2, allyCohesion:2, economy:-1}, outcome:'Berlin frames the defense as proof that the Entente can fail outside Europe. The propaganda is useful because, for once, it is not entirely fictional.'}]},
+    {id:'caporetto', title:'Caporetto Breakthrough', subtitle:'Italy’s front opens a sudden operational gap.', weight:6, condition:() => state.italy && !state.usedEvents.caporetto && state.warMonths >= 8 && state.austriaStability > 20 && state.south > -65, text:'Italian positions look brittle. German stormtroop methods and Austrian local knowledge could create a spectacular breakthrough in the mountains.', choices:[{id:'stormtroops', title:'Send stormtroop formations', desc:'Create a major southern victory at some western cost.', delta:{south:28, west:-5, doctrine:5, prestige:8, casualties:rand(45,100), army:-3, allyCohesion:5}, outcome:'The Italian line buckles. The victory is dramatic, and the lesson is clear: infiltration can still restore movement to the battlefield.'},{id:'austrian_attack', title:'Let Austria handle it', desc:'Lower German cost, lower chance of decision.', delta:{south:10, austriaStability:3, prestige:2, casualties:rand(20,55)}, outcome:'Austria gains ground with limited German support. Useful, but not transformative.'},{id:'ignore_italy', title:'Ignore the Italian front', desc:'Keep focus on France and Russia.', delta:{south:-5, west:3, east: state.russia ? 2 : 0, allyCohesion:-4}, outcome:'Italy remains a secondary theater. Vienna disagrees, loudly.'}]},
+    {id:'brest', title:'Brest-Litovsk Question', subtitle:'Russia is beaten. What kind of peace do you impose?', weight:14, condition:() => !state.usedEvents.brest && state.russiaCollapsed, text:'Russia is out or nearly out. The map tempts the empire with harsh terms, buffer states, grain, prestige, and future hatred. A moderate peace could free forces without turning half the east into a permanent fire.', choices:[{id:'harsh_treaty', title:'Impose a harsh treaty', desc:'Take territory, resources, and prestige. Store up rage.', delta:{economy:8, food:7, prestige:12, diplomacy:-12, army:5, west:8, peaceFeelers:-4, usAlarm:4, warExhaustion:-4}, outcome:'The treaty is a feast on paper. It feeds Germany and poisons diplomacy. The west receives divisions. The future receives explosives.'},{id:'moderate_treaty', title:'Moderate settlement', desc:'Free the east while preserving diplomatic room.', delta:{economy:3, food:4, prestige:3, diplomacy:8, army:4, west:5, peaceFeelers:10, warExhaustion:-6}, outcome:'The settlement disappoints annexationists and relieves everyone else. Germany gets strategic freedom without advertising itself as Europe’s jailer.'},{id:'immediate_redeploy', title:'Ignore the treaty details, redeploy west', desc:'Convert eastern victory into western pressure quickly.', delta:{west:14, army:2, manpower:2, diplomacy:-5, prestige:4, warExhaustion:-2}, outcome:'The trains move west before the ink dries. This is the cleanest military answer and maybe the dirtiest political one.'}]},
+    {id:'zimmermann', title:'Zimmermann Telegram Crisis', subtitle:'Desperation tempts Berlin into strategic nonsense.', weight:7, condition:() => !state.usedEvents.zimmermann && state.britain && (state.unrestrictedUboats || state.usAlarm > 45) && !state.usa && state.warMonths >= 10, text:'Some in the Foreign Office propose schemes to distract the United States if it enters the war. The plan is clever in the way a loaded pistol in a nursery is clever.', choices:[{id:'kill_scheme', title:'Kill the scheme immediately', desc:'Avoid handing Washington a gift.', delta:{diplomacy:5, usAlarm:-10, prestige:-1}, outcome:'You shut the idea down. Nobody gets to turn amateur spy fiction into national strategy this month.'},{id:'coded_message', title:'Send the coded message', desc:'Wild gamble. Terrible if exposed.', delta:{diplomacy:-8, usAlarm:22, prestige:2}, resolve(){ return chance(35) ? {usAlarm:-5, blockade:-3} : {usAlarm:28, diplomacy:-8, prestige:-6};}, outcome:'The message goes out. The best case is marginal. The worst case is that you personally gift-wrap interventionist propaganda for Washington.'},{id:'quiet_latin_policy', title:'Quiet Latin America diplomacy', desc:'Seek nuisance value without an obvious scandal.', delta:{usAlarm:5, diplomacy:-2, blockade:-2, prestige:1}, outcome:'Berlin looks for peripheral pressure without a headline-grabbing disaster. It is still risky, but at least it is not self-parody.'}]},
+    {id:'hundred_days', title:'Hundred Days Pressure', subtitle:'The Entente smells exhaustion.', weight:12, condition:() => !state.usedEvents.hundred_days && state.warMonths >= 18 && (state.usa || state.warExhaustion > 65 || state.food < 38) && state.west < 55, text:'Enemy offensives begin to chain together. They are no longer looking for one miracle. They are testing whether Germany can still recover between blows.', choices:[{id:'elastic_defense_late', title:'Elastic defense and orderly retreat', desc:'Save the army, lose ground, buy peace leverage.', delta:{west:-12, casualties:rand(70,140), manpower:-3, doctrine:4, peaceFeelers:10, prestige:-5, warExhaustion:3}, outcome:'The army gives ground before it is destroyed. Maps look worse. The army still exists. In late war, that is not a small thing.'},{id:'stand_fast_late', title:'Stand fast', desc:'Refuse retreat. Risk collapse.', delta:{casualties:rand(160,300), manpower:-9, army:-8, west: chance(45) ? 2 : -24, stability:-6, warExhaustion:12, prestige: chance(50) ? 3 : -8}, outcome:'The order satisfies pride and punishes flesh. Sometimes the line holds. Sometimes it disintegrates exactly because retreat was forbidden.'},{id:'armistice_now', title:'Request armistice talks', desc:'Admit the strategic clock has turned.', delta:{peaceFeelers:24, diplomacy:8, prestige:-10, warExhaustion:-4, stability:4}, outcome:'The word armistice enters official channels. It feels like defeat to men who prefer fantasies. It may be the only route that preserves the state.'}]},
+    {id:'blockade_winter', title:'Blockade Winter', subtitle:'The home front becomes a battlefield.', weight:9, condition:() => !state.usedEvents.blockade_winter && state.britain && state.blockade > 45 && state.food < 55, text:'The blockade is no longer an abstraction. Calories, coal, fertilizer, and public patience all become scarce together.', choices:[{id:'rationing', title:'Strict rationing and substitutes', desc:'Efficient but unpopular.', delta:{food:8, stability:-5, economy:-2, warExhaustion:4, industry:2}, outcome:'The ration system improves survival and worsens morale. Nobody cheers a turnip, even when it saves them.'},{id:'labor_bargain', title:'Labor bargain and food priority', desc:'Trade reforms for stability and productivity.', delta:{food:5, stability:8, reforms:8, prestige:-4, economy:-2, warExhaustion:-2}, outcome:'The state bargains with labor instead of merely ordering it around. Conservatives call it weakness. The streets call it food.'},{id:'crackdown', title:'Nationalist crackdown', desc:'Suppress unrest, damage legitimacy.', delta:{stability: chance(55) ? 4 : -10, reforms:-4, prestige:3, diplomacy:-3, warExhaustion:6, food:-2}, outcome:'Police and patriotic rhetoric can quiet a crowd. They cannot make bread. The regime spends legitimacy it may need later.'}]},
+    {id:'spring', title:'Spring Offensive', subtitle:'One immense gamble in the west.', weight:10, condition:() => canLaunch('spring'), text:'Eastern divisions, stormtroop doctrine, and desperation create the possibility of a massive blow in the west. The staff calls it decision. The home front calls it please let this end.', choices:[{id:'kaisers_battle', title:'All-in offensive', desc:'Maximum chance of victory, maximum chance of ruin.', delta:{casualties:rand(220,420), manpower:-14, army:-8, food:-3, warExhaustion:14}, resolve(){ const ok = chance(state.army + state.doctrine + state.tech - state.warExhaustion - state.blockade/2 - 60); return ok ? {west:38, franceResolve:-18, prestige:15, peaceFeelers:6} : {west:-28, stability:-10, prestige:-15, peaceFeelers:10};}, outcome:'The empire throws its remaining striking power into the west. If it works, history changes. If it fails, there may be no reserve left but slogans.'},{id:'limited_spring', title:'Limited offensive for bargaining power', desc:'Gain ground, then talk.', delta:{casualties:rand(110,210), manpower:-7, army:-3, west:14, prestige:5, peaceFeelers:14, warExhaustion:7}, outcome:'The offensive is designed as a diplomatic lever, not a fantasy of total victory. It gains enough to matter without spending everything.'},{id:'no_spring', title:'Do not launch it', desc:'Seek peace with the army intact.', delta:{army:4, manpower:3, prestige:-5, peaceFeelers:16, stability:3, warExhaustion:-3}, outcome:'You refuse the grand gamble. The hawks will call it cowardice. The army calls it survival, quietly.'}]}
+  ];
+
+  const interwarEvents = [
+    {id:'great_depression', title:'Global Financial Crash', subtitle:'Credit freezes and unemployment become strategic facts.', weight:18, condition:() => !state.usedEvents.great_depression && state.year >= 1929 && (state.interwarMonths || 0) >= 12, text:'Banks fail abroad, credit contracts, and the industrial economy begins throwing workers into the street. The crisis is not just economic. It is an audition for extremists.', choices:[{id:'austerity', title:'Defend the currency with austerity', desc:'Stabilize money, risk society.', delta:{economy:-6, stability:-8, radicals:12, legitimacy:-6, worldOrder:2, loserRadicalism:6}, resolve(){ state.depressionHit = true; return {};}, outcome:'The currency men applaud. The unemployed do not. The state saves its balance sheet and spends political capital it may not have. Defeated neighbors watch the same misery and learn the wrong lessons.'},{id:'public_works', title:'Public works and credit support', desc:'Spend heavily to preserve legitimacy.', delta:{economy:6, industry:4, stability:7, radicals:-8, legitimacy:7, prestige:1, loserRadicalism:3}, resolve(){ state.depressionHit = true; return {};}, outcome:'Roads, housing, electrification, and credit guarantees do not abolish the crash, but they keep despair from becoming the only growth industry. Outside Germany, defeated states still feel the panic more brutally.'},{id:'blame_foreigners', title:'Exploit resentment', desc:'Short-term unity, long-term poison.', delta:{prestige:6, radicals:8, revanchism:12, tension:10, diplomacy:-10, worldOrder:-10, legitimacy:-3, loserRadicalism:8, loserMilitarism:5}, resolve(){ state.depressionHit = true; return {};}, outcome:'The speech is popular because it gives suffering a target. That is precisely why it is dangerous, especially when every defeated capital starts copying the same trick.'}]},
+    {id:'defeated_powers_saber_rattling', title:'Defeated Powers Saber-Rattling', subtitle:'The Depression turns defeat into a program.', weight:20, condition:() => !state.usedEvents.defeated_powers_saber_rattling && state.depressionHit && state.year >= 1930 && (state.interwarMonths || 0) >= 36 && state.treaty && (state.loserRadicalism >= 32 || state.treaty.harshness >= 55 || state.treaty.resentment >= 55), text:'The countries that lost the first great war are no longer merely resentful. Unemployment, veterans’ leagues, humiliation politics, and conspiracy myths fuse into movements that promise national rebirth by tearing up the settlement. The speeches are domestic theater until the generals start attending them.', choices:[{id:'relief_and_guarantees', title:'Relief and security guarantees', desc:'Offer credits, trade, and limited guarantees to drain the fever.', delta:{economy:-8, diplomacy:8, worldOrder:8, revanchism:-7, tension:-8, loserRadicalism:-14, loserMilitarism:-8, allies:3, prestige:-3}, resolve(){ state.loserSaberRattling = true; return {};}, outcome:'Germany spends money and pride to make revenge politics less profitable. Hawks call it bribery. They are not entirely wrong. It is still cheaper than mobilization.'},{id:'collective_security_front', title:'Build a collective security front', desc:'Deter revisionists with alliances and inspections.', delta:{diplomacy:6, worldOrder:6, allies:10, tension:4, loserMilitarism:6, loserRadicalism:-5, army:2, prestige:2}, resolve(){ state.loserSaberRattling = true; return {};}, outcome:'Berlin organizes guarantees, inspectors, staff talks, and credit pressure. The defeated powers rage at encirclement, but the moderates inside them can still argue that war is unwinnable.'},{id:'appease_revisionists', title:'Appease limited revision', desc:'Permit some treaty changes to avoid a larger war.', delta:{worldOrder:-4, diplomacy:4, tension:-3, revanchism:-4, loserRadicalism:-6, loserMilitarism:8, warAims:4, prestige:-7}, resolve(){ state.loserSaberRattling = true; return {};}, outcome:'Some borders, payments, or military clauses are softened. The immediate crisis cools, but the lesson is ambiguous: compromise works, or threats work. The next demand will reveal which lesson they learned.'},{id:'punitive_show_of_force', title:'Punitive show of force', desc:'Humiliate the revisionists and dare them to move.', delta:{prestige:8, army:5, tension:16, worldOrder:-10, diplomacy:-8, revanchism:10, loserRadicalism:18, loserMilitarism:18, warAims:10, allies:-4}, resolve(){ state.loserSaberRattling = true; return {};}, outcome:'The parade, ultimatum, and border deployments thrill the newspapers. They also prove every revenge-party speech correct: the settlement rests on force and can only be answered by force.'}]},
+    {id:'revisionist_border_crisis', title:'Revisionist Border Crisis', subtitle:'Saber-rattling becomes mobilization.', weight:18, condition:() => !state.usedEvents.revisionist_border_crisis && state.loserSaberRattling && state.year >= 1933 && (state.interwarMonths || 0) >= 48 && (state.loserRadicalism >= 58 || state.loserMilitarism >= 62 || state.tension >= 70), text:'A defeated power tests the settlement: a remilitarized zone, a border plebiscite under armed pressure, a customs union enforced by troops, or a coup funded from across the frontier. This is the hinge where humiliation politics becomes international crisis.', choices:[{id:'firm_deterrence', title:'Firm deterrence, no invasion', desc:'Mobilize allies and force a climbdown without starting war.', delta:{tension:6, army:3, allies:5, diplomacy:3, worldOrder:5, loserMilitarism:-8, loserRadicalism:-5, prestige:3, economy:-3}, outcome:'Germany mobilizes the coalition and refuses theatrical rage. The revisionists retreat for now because they cannot yet win. The peace survives, but it now has sandbags around it.'},{id:'conference_revision', title:'Emergency revision conference', desc:'Trade limited revision for enforceable peace.', delta:{worldOrder:7, diplomacy:8, tension:-8, loserRadicalism:-10, loserMilitarism:-5, prestige:-6, revanchism:-5, allies:-2}, outcome:'The settlement bends instead of snapping. Nobody likes the conference result, which is usually the sign of a survivable compromise.'},{id:'back_down', title:'Back down', desc:'Avoid war now, but teach the wrong lesson.', delta:{tension:-3, worldOrder:-12, diplomacy:-6, prestige:-10, loserRadicalism:8, loserMilitarism:14, warAims:12, allies:-8}, outcome:'War is avoided today. The revisionists conclude that pressure works. Every ally hears the same conclusion from the other side.'},{id:'preemptive_war', title:'Preemptive war', desc:'Begin the second general war on your chosen timing.', resolve(){ beginSecondWar('The Depression radicalized the defeated powers, saber-rattling became mobilization, and Berlin chooses preemptive war rather than wait for the settlement to be dismantled piece by piece.'); return {};}, outcome:'The mobilization orders go out. The second catastrophe begins with everyone claiming the other side made it unavoidable.'}]},
+    {id:'radical_wave', title:'Radical Wave', subtitle:'Street movements discover uniforms, slogans, and enemies.', weight:12, condition:() => !state.usedEvents.radical_wave && state.radicals >= 50, text:'Paramilitary politics spreads through cafés, factories, veteran clubs, and student halls. The center still exists, but it is getting tired of being punched from both sides.', choices:[{id:'legal_repression', title:'Firm legal repression', desc:'Courts, bans, and police, with parliamentary cover.', delta:{radicals:-12, stability:6, legitimacy:4, intelligence:4, prestige:-1}, outcome:'The state uses law instead of panic. It is slower than a purge and more durable than a purge.'},{id:'coopt_right', title:'Co-opt nationalist forces', desc:'Harness them against the left. Obviously risky.', delta:{radicals:3, revanchism:12, warAims:10, stability:2, legitimacy:-6, diplomacy:-8, tension:8}, outcome:'The nationalists accept the handshake and keep the knife. You gain street muscle and lose control over what the street thinks strength means.'},{id:'grand_coalition', title:'Build a democratic grand coalition', desc:'Less romantic, more survivable.', delta:{radicals:-8, legitimacy:9, reforms:6, stability:7, prestige:-3, worldOrder:4}, outcome:'The moderates stop treating compromise as embarrassment. It is not glamorous. It may be civilization.'}]},
+    {id:'succession_question', title:'The Succession Question', subtitle:'The old Kaiser cannot be the whole system forever.', weight:10, condition:() => !state.usedEvents.succession_question && state.year >= 1938, text:'The monarchy faces the biological fact every monarchy eventually meets: continuity cannot depend on one aging man. The succession can modernize the state or expose every fracture inside it.', choices:[{id:'orderly_transition', title:'Orderly constitutional transition', desc:'Make the crown symbolic enough to survive.', delta:{legitimacy:12, stability:8, reforms:8, prestige:-3, radicals:-6, worldOrder:3}, outcome:'The dynasty survives by becoming less absolute. The throne turns from command post into keystone.'},{id:'military_regency', title:'Military-backed regency', desc:'Continuity through discipline, not consent.', delta:{army:6, stability:2, legitimacy:-8, radicals:8, warAims:8, tension:5, prestige:4}, outcome:'The uniforms promise order. The price is that politics starts taking orders from people trained to solve problems with plans and force.'},{id:'cling_to_personal_rule', title:'Cling to personal rule', desc:'Preserve prestige, increase brittleness.', delta:{prestige:7, legitimacy:-10, stability:-8, radicals:10, reforms:-8}, outcome:'The court insists nothing has changed. That is how everyone learns that everything has.'}]},
+    {id:'atomic_program', title:'Atomic Physics Becomes Strategy', subtitle:'A laboratory question starts acquiring military grammar.', weight:7, condition:() => !state.usedEvents.atomic_program && state.year >= 1938 && state.tech >= 65, text:'Physicists bring strange claims: the atom may contain more than theory. Funding this work may be visionary, wasteful, or monstrous. Possibly all three.', choices:[{id:'fund_atomic', title:'Fund the atomic program', desc:'Expensive, slow, potentially decisive.', delta:{atomicResearch:12, tech:4, economy:-6, intelligence:3, tension:2}, outcome:'The program begins with chalkboards and secrecy. Nobody knows whether it will produce a weapon, a reactor, or only invoices.'},{id:'civilian_science', title:'Keep it civilian and international', desc:'Prestige and science without direct weaponization.', delta:{tech:5, diplomacy:5, worldOrder:4, atomicResearch:4, economy:-3}, outcome:'Germany funds physics while keeping international channels open. The generals call this naive. The scientists call it civilization.'},{id:'dismiss_it', title:'Dismiss it as speculative', desc:'Spend on conventional arms instead.', delta:{armor:4, airPower:4, atomicResearch:-2, economy:-2}, outcome:'The cabinet chooses steel it understands over atoms it does not. This may be practical. It may be remembered as catastrophic thrift.'}]}
+  ];
+
+  const secondWarEvents = [
+    {id:'mechanized_breakthrough', title:'Mechanized Breakthrough Crisis', subtitle:'Fast war outruns old command habits.', weight:12, condition:() => !state.usedEvents.mechanized_breakthrough && state.armor >= 45 && state.airPower >= 35, text:'An armored concentration finds an enemy seam. The staff can exploit wildly, consolidate carefully, or turn the breakthrough into propaganda before it is operationally secure.', choices:[{id:'deep_exploit', title:'Deep exploitation', desc:'Drive hard and risk supply collapse.', delta:{armor:-4, airPower:-3, casualties:rand(70,160), warExhaustion:4}, resolve(){ const ok = chance(state.armor + state.airPower + state.doctrine - 55); return ok ? {west:24, east:8, prestige:10} : {west:-12, prestige:-8, manpower:-5};}, outcome:'The armored columns lunge beyond the old map lines. Either modern war has arrived, or so has modern overextension.'},{id:'secure_corridor', title:'Secure the corridor', desc:'Less glory, better logistics.', delta:{west:8, army:3, doctrine:3, casualties:rand(40,90), prestige:-1}, outcome:'The army resists the intoxication of speed. Fuel, bridges, prisoners, and flanks get attention before the newspapers get their miracle.'},{id:'propaganda_first', title:'Sell the breakthrough politically', desc:'Prestige now, operational risk later.', delta:{prestige:9, legitimacy:4, warAims:8, tension:4, west:4, doctrine:-1}, outcome:'The regime turns a battlefield success into a national myth before the battle is finished. Myths are useful. They are also hungry.'}]},
+    {id:'cities_under_bombs', title:'Cities Under Bombs', subtitle:'Modern war reaches civilians directly.', weight:10, condition:() => !state.usedEvents.cities_under_bombs && state.secondWarMonths >= 6, text:'Bombs fall on rail yards, factories, apartments, and memory. Ministers argue over retaliation, shelters, dispersal, and whether terror can ever be controlled once adopted.', choices:[{id:'retaliate', title:'Retaliate in kind', desc:'Enemy morale may crack. So may yours.', delta:{airPower:-4, warExhaustion:7, radicals:5, diplomacy:-8, worldOrder:-8, prestige:5}, outcome:'The air war becomes moral arithmetic performed by people pretending arithmetic is morality.'},{id:'defend_and_disperse', title:'Defend and disperse industry', desc:'Absorb the blows and preserve legitimacy.', delta:{industry:3, stability:6, warExhaustion:-3, airPower:2, economy:-5, legitimacy:5}, outcome:'Factories scatter, shelters deepen, fighters rise. The policy is defensive, expensive, and saner than revenge.'},{id:'seek_limits', title:'Seek air-war limits', desc:'Try to negotiate rules before escalation becomes habit.', delta:{diplomacy:7, worldOrder:5, airPower:-1, prestige:-2, warExhaustion:-1}, outcome:'The proposal may fail, but it forces every capital to admit that some methods of victory can destroy what victory is for.'}]}
+  ];
+
+  function maybeTriggerInterwarDevelopment(){
+    if (state.pendingEvent || state.ended || state.phase !== 'interwar') return;
+    if (!chance(32)) { evaluate(); return; }
+    const candidates = interwarEvents.filter(ev => !state.usedEvents[ev.id] && ev.condition());
+    if (!candidates.length) { evaluate(); return; }
+    const total = candidates.reduce((sum, ev) => sum + ev.weight, 0);
+    let roll = Math.random() * total;
+    for (const ev of candidates) {
+      roll -= ev.weight;
+      if (roll <= 0) return setPendingEvent(ev);
+    }
+    setPendingEvent(candidates[0]);
+  }
+
+  function maybeTriggerSecondWarEvent(){
+    if (state.pendingEvent || state.ended || state.phase !== 'secondwar') return;
+    if (!chance(38)) { evaluate(); return; }
+    const candidates = secondWarEvents.filter(ev => !state.usedEvents[ev.id] && ev.condition());
+    if (!candidates.length) { evaluate(); return; }
+    const total = candidates.reduce((sum, ev) => sum + ev.weight, 0);
+    let roll = Math.random() * total;
+    for (const ev of candidates) {
+      roll -= ev.weight;
+      if (roll <= 0) return setPendingEvent(ev);
+    }
+    setPendingEvent(candidates[0]);
+  }
+
+  function maybeTriggerCampaignEvent(){
+    if (state.pendingEvent || state.ended || state.phase !== 'war') return;
+    if (!chance(52)) return;
+    const candidates = campaignEvents.filter(ev => !state.usedEvents[ev.id] && ev.condition());
+    if (!candidates.length) return;
+    const total = candidates.reduce((sum, ev) => sum + ev.weight, 0);
+    let roll = Math.random() * total;
+    for (const ev of candidates) {
+      roll -= ev.weight;
+      if (roll <= 0) return setPendingEvent(ev);
+    }
+    setPendingEvent(candidates[0]);
+  }
+
+  function triggerSpecificEvent(id, fromAction){
+    const ev = campaignEvents.find(e => e.id === id);
+    if (!ev || state.usedEvents[id] || !ev.condition()) return;
+    setPendingEvent(ev);
+    if (fromAction) {
+      state.lastEvent = '';
+      narr(`The staff prepares a named operation: ${ev.text}`, ev.title);
+      log(`<strong>${ev.title} prepared.</strong> The cabinet must now choose how to conduct it.`);
+    }
+  }
+
+  function setPendingEvent(ev){
+    state.pendingEvent = JSON.parse(JSON.stringify(ev, function(key, value){
+      if (typeof value === 'function') return undefined;
+      return value;
+    }));
+    const original = campaignEvents.find(e => e.id === ev.id) || interwarEvents.find(e => e.id === ev.id) || secondWarEvents.find(e => e.id === ev.id);
+    state.pendingEvent.choices = original.choices;
+    state.headline = ev.title;
+    state.text = ev.text;
+    state.lastEvent = `<div class="eventCard battle"><strong>${ev.title}.</strong> ${ev.subtitle}<br><span class="small">This development appeared because the current strategic conditions made it plausible, not because a fixed script demanded it.</span></div>`;
+    log(`<strong>Development:</strong> ${ev.title}.`);
+  }
+
+  function maybeTriggerPeaceCrisis(){
+    if (state.pendingEvent || state.ended || state.phase !== 'peace') return;
+    if (state.tension > 72 && chance(18)) {
+      state.lastEvent = `<div class="eventCard"><strong>Peace crisis.</strong> Europe is stable only in comparison to war. A new diplomatic scare raises the question: deter, mediate, or mobilize?</div>`;
+      change({tension:4, russiaAlarm:3, britainAlarm:2, outlook: -2});
+    }
+    evaluate();
+  }
+
+  function renderGlobalComparisonTable(){
+    const container = document.getElementById('globalComparisonContainer');
+    if (!container) return;
+    
+    let rowsHTML = `
+      <tr class="compTableRow">
+        <td class="playerRow">Germany (You)</td>
+        <td class="playerRow">$${state.gdpPerCapita}</td>
+        <td class="playerRow">${state.gdpGrowth >= 0 ? '+' : ''}${state.gdpGrowth.toFixed(2)}%</td>
+        <td class="playerRow">${state.population.toFixed(2)}M</td>
+        <td class="playerRow">${state.inflation.toFixed(1)}%</td>
+      </tr>
+    `;
+
+    Object.keys(state.globalPowers).forEach(k => {
+      let p = state.globalPowers[k];
+      let isCollapsed = state.russiaCollapsed && k === 'russia';
+      rowsHTML += `
+        <tr class="compTableRow">
+          <td>${p.name}</td>
+          <td>${isCollapsed ? '<span style="color:var(--danger)">Broken</span>' : '$' + p.gdp}</td>
+          <td>${isCollapsed ? '-8.00%' : (p.growth >= 0 ? '+' : '') + p.growth.toFixed(2) + '%'}</td>
+          <td>${p.pop.toFixed(2)}M</td>
+          <td>${p.inflation.toFixed(1)}%</td>
+        </tr>
+      `;
+    });
+
+    container.innerHTML = `
+      <table class="compTable">
+        <thead>
+          <tr>
+            <th>Empire</th>
+            <th>GDP/Cap</th>
+            <th>Growth</th>
+            <th>Pop</th>
+            <th>Inflation</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHTML}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function render(){
+    document.getElementById('dateText').textContent = currentDate();
+    const phase = document.getElementById('phaseBadge');
+    phase.textContent = state.phase === 'crisis' ? 'July Crisis' : state.phase === 'war' ? 'World War' : state.phase === 'peace' ? 'Armed Peace' : state.phase === 'settlement' ? 'Peace Settlement' : state.phase === 'interwar' ? 'Long Peace / Interwar' : state.phase === 'secondwar' ? 'Second General War' : 'Scenario Complete';
+    phase.className = 'badge ' + (state.phase === 'crisis' ? 'phaseCrisis' : (state.phase === 'war' || state.phase === 'secondwar') ? 'phaseWar' : (state.phase === 'peace' || state.phase === 'settlement') ? 'phasePeace' : state.phase === 'interwar' ? 'phaseInterwar' : 'phaseEnd');
+    const narrativeBody = state.ended ? state.text : `<p>${state.text}</p>`;
+    document.getElementById('narrative').innerHTML = `<h2 style="padding:0;background:none;border:none;margin:0 0 8px;">${state.headline}</h2>${narrativeBody}${renderFlags()}${renderTreatyStatus()}`;
+    document.getElementById('event').innerHTML = state.lastEvent || '';
+    renderStats();
+    renderGlobalComparisonTable();
+    renderFronts();
+    renderActions();
+    renderLog();
+  }
+
+  function renderFlags(){
+    const pills = [];
+    if (state.britain) pills.push('Britain at war');
+    if (state.russia) pills.push('Russia at war');
+    if (state.russiaCollapsed) pills.push('Russia collapsed');
+    if (state.usa) pills.push('United States at war');
+    if (state.italy) pills.push('Italy at war');
+    if (state.ottomans) pills.push('Ottomans allied');
+    if (state.bulgaria) pills.push('Bulgaria allied');
+    if (state.unrestrictedUboats) pills.push('Unrestricted U-boats');
+    if (state.phase === 'interwar') pills.push('Long timeline to 1945');
+    if (state.phase === 'interwar' && (state.secondWarCooldown || 0) > 0) pills.push('Postwar cooldown');
+    if (state.secondWar) pills.push('Second general war');
+    if (state.depressionHit) pills.push('Depression shock');
+    if (state.loserSaberRattling) pills.push('Defeated powers saber-rattling');
+    if (!pills.length) return '';
+    return `<div class="pillList">${pills.map(p => `<span class="pill">${p}</span>`).join('')}</div>`;
+  }
+
+  function renderStats(){
+    const stats = document.getElementById('stats');
+    const visible = baseStats.filter(([k]) => state.phase === 'war' || state.phase === 'secondwar' || state.phase === 'interwar' || !['manpower','food','tech'].includes(k) || state.phase === 'peace');
+    stats.innerHTML = visible.map(([key,label,kind]) => {
+      const val = clamp(state[key] ?? 0);
+      return `<div class="stat"><div class="statTop"><span>${label}</span><strong>${val}</strong></div><div class="bar"><div class="fill ${kind}" style="width:${val}%"></div></div></div>`;
+    }).join('');
+    const metrics = document.getElementById('metrics');
+    const t = state.treaty;
+    const metricItems = [
+      ['Turn', state.turn],
+      ['Casualties', `${state.casualties}k`],
+      ['GDP per Capita', `$${state.gdpPerCapita}`],
+      ['Real GDP Growth', `${state.gdpGrowth >= 0 ? '+' : ''}${state.gdpGrowth.toFixed(2)}%`],
+      ['Population', `${state.population.toFixed(2)}M`],
+      ['Inflation Rate', `${state.inflation.toFixed(1)}%`],
+      ['Economic Outlook', getOutlookText(state.outlook)],
+      ['War Exhaustion', (state.phase === 'war' || state.phase === 'settlement') ? `${state.warExhaustion}/100` : 'n/a'],
+      ['Blockade', (state.phase === 'war' || state.phase === 'settlement') ? `${state.blockade}/100` : 'n/a'],
+      ['Trench Level', state.phase === 'war' ? `${state.trench}/100` : 'n/a'],
+      ['Peace Feelers', state.phase === 'war' ? `${state.peaceFeelers}/100` : state.phase === 'settlement' && t ? `Terms ${t.maxPoints - t.points}/${t.maxPoints}` : 'n/a']
+    ];
+    if (state.phase === 'settlement' && t) {
+      metricItems.push(['Treaty Harshness', `${t.harshness}/100`]);
+      metricItems.push(['Acceptance', `${t.acceptance}/100`]);
+    }
+    if (state.phase === 'interwar' || state.phase === 'secondwar') {
+      metricItems.push(['World Order', `${state.worldOrder}/100`]);
+      if (state.phase === 'interwar') metricItems.push(['Interwar Years', `${Math.floor((state.interwarMonths || 0) / 12)}y ${((state.interwarMonths || 0) % 12)}m`]);
+      if (state.phase === 'interwar' && (state.secondWarCooldown || 0) > 0) metricItems.push(['WW2 Cooldown', `${state.secondWarCooldown} months`]);
+      metricItems.push(['Revanchism', `${state.revanchism}/100`]);
+      metricItems.push(['Radicalism', `${state.radicals}/100`]);
+      metricItems.push(['Defeated Powers', `${state.loserRadicalism}/${state.loserMilitarism}`]);
+      metricItems.push(['Legitimacy', `${state.legitimacy}/100`]);
+      metricItems.push(['Air / Armor', `${state.airPower}/${state.armor}`]);
+      metricItems.push(['Allies', `${state.allies}/100`]);
+    }
+    if (state.atomicResearch > 0) metricItems.push(['Atomic Research', `${state.atomicResearch}/100`]);
+    metrics.innerHTML = metricItems.map(([k,v]) => `<div class="metric"><b>${k}</b><span>${v}</span></div>`).join('');
+  }
+
+  function renderFronts(){
+    if (state.phase === 'interwar') {
+      setFront('westFill','westNote','westVal', clampFront(state.diplomacy - state.britainAlarm), {high:'Western relations are cooperative.', good:'The west is manageable.', mid:'Western diplomacy is uncertain.', bad:'Britain and France are suspicious.', low:'The west is close to hostile coalition politics.'});
+      setFront('eastFill','eastNote','eastVal', clampFront(state.worldOrder - state.revanchism), {high:'The eastern order looks stable.', good:'Eastern influence is manageable.', mid:'The eastern settlement is contested.', bad:'Eastern grievances are rising.', low:'The eastern order is close to collapse.'});
+      setFront('southFill','southNote','southVal', clampFront(state.allyCohesion + state.austriaStability - 100), {high:'The southern alliance system is solid.', good:'The south is stable enough.', mid:'The south remains brittle.', bad:'Balkan and Austrian strains are mounting.', low:'The south could drag Europe into crisis.'});
+      return;
+    }
+    setFront('westFill','westNote','westVal', state.west, {
+      high:'German armies threaten decisive victory in the west.', good:'Germany holds the initiative in France and Belgium.', mid:'The western front is contested.', bad:'The Entente is pressing Germany in the west.', low:'The west is near strategic disaster.'
+    });
+    setFront('eastFill','eastNote','eastVal', state.east, {
+      high:'Russia is near military or political collapse.', good:'German arms are gaining in the east.', mid:'The eastern front remains fluid.', bad:'Russia is pushing the alliance hard.', low:'The east is collapsing into crisis.'
+    });
+    setFront('southFill','southNote','southVal', state.south, {
+      high:'The southern front favors the Central Powers.', good:'Austria-Hungary is holding the southern theater.', mid:'The southern front is secondary but unstable.', bad:'Italy and Balkan pressure strain Austria-Hungary.', low:'The southern front threatens allied collapse.'
+    });
+  }
+
+  function setFront(fillId, noteId, valId, val, labels){
+    const fill = document.getElementById(fillId);
+    if (!fill) return;
+    const pct = Math.min(50, Math.abs(val) / 2);
+    if (val >= 0) {
+      fill.style.left = '50%'; fill.style.width = `${pct}%`;
+      fill.style.background = 'linear-gradient(90deg, rgba(216,182,95,.45), var(--accent))';
+    } else {
+      fill.style.left = `${50 - pct}%`; fill.style.width = `${pct}%`;
+      fill.style.background = 'linear-gradient(90deg, var(--danger), rgba(219,113,102,.55))';
+    }
+    document.getElementById(valId).textContent = val > 0 ? `+${val}` : `${val}`;
+    let note = labels.mid;
+    if (val >= 70) note = labels.high;
+    else if (val >= 25) note = labels.good;
+    else if (val <= -70) note = labels.low;
+    else if (val <= -25) note = labels.bad;
+    document.getElementById(noteId).textContent = note;
+  }
+
+  function renderActions(){
+    const box = document.getElementById('actions');
+    if (!box) return;
+    let actions;
+    if (state.pendingEvent) actions = state.pendingEvent.choices;
+    else actions = actionsByPhase[state.phase].filter(a => !a.condition || a.condition());
+    box.innerHTML = actions.map(a => `<button onclick="doAction('${a.id}')"><strong>${a.title}</strong><span>${a.desc || ''}${getEconomicEstimateStr(a.id)}</span></button>`).join('');
+  }
+
+  function renderLog(){
+    const el = document.getElementById('log');
+    if (!el) return;
+    el.innerHTML = state.logs.length ? state.logs.map(item => `<div class="logEntry"><strong>${item.date}</strong><br>${item.text}</div>`).join('') : '<p class="small">No dispatches yet.</p>';
+  }
+
+  window.doAction = doAction;
+  window.newGame = function(){
+    if (!confirm('Start a new game?')) return;
+    state = initialState();
+    state.logs.push({date: currentDate(), text:'<strong>New game.</strong> The empire enters the July Crisis.'});
+    render();
+  };
+  window.saveGame = function(){
+    localStorage.setItem('kaiserCommandSaveV8', JSON.stringify(state));
+    alert('Game saved in this browser.');
+  };
+  window.loadGame = function(){
+    const raw = localStorage.getItem('kaiserCommandSaveV8') || localStorage.getItem('kaiserCommandSaveV7') || localStorage.getItem('kaiserCommandSaveV6');
+    if (!raw) return alert('No saved game found in this browser.');
+    try {
+      const loaded = JSON.parse(raw);
+      state = Object.assign(initialState(), loaded);
+      state.version = VERSION;
+      state.pendingEvent = null;
+      render();
+    } catch(e) { alert('Save could not be loaded.'); }
+  };
+  window.openImportExport = function(){
+    document.getElementById('saveText').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    document.getElementById('modalBackdrop').style.display = 'flex';
+  };
+  window.closeImportExport = function(){ document.getElementById('modalBackdrop').style.display = 'none'; };
+  window.copyExport = async function(){
+    const text = document.getElementById('saveText').value;
+    try { await navigator.clipboard.writeText(text); alert('Copied.'); } catch(e) { alert('Copy failed. Select the text and copy manually.'); }
+  };
+  window.importSave = function(){
+    try {
+      const raw = decodeURIComponent(escape(atob(document.getElementById('saveText').value.trim())));
+      const loaded = JSON.parse(raw);
+      state = Object.assign(initialState(), loaded);
+      state.version = VERSION;
+      state.pendingEvent = null;
+      closeImportExport();
+      render();
+    } catch(e) { alert('Import failed. Make sure the save text is complete.'); }
+  };
+  window.downloadSave = function(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kaiser-command-save.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  state.logs.push({date: currentDate(), text:'<strong>Scenario opened.</strong> Full structural restoration of the events dictionary and treaty engine achieved.'});
+  render();
+})();
+</script>
+</body>
+</html>
